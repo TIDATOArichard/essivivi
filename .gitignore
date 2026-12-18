@@ -1,0 +1,42 @@
+# Environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Local reference documents & IDE folders excluded from repository
+*.pdf
+.qodo/
+.vscode/
+.idea/
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+htmlcov/
+.coverage
+
+# Node.js / Next.js Frontend
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+**/.npmrc
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp

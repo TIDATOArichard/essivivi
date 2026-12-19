@@ -38,11 +38,13 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     driver_profile: Mapped["DriverProfile | None"] = relationship(
         back_populates="user",
         uselist=False,
+        lazy="selectin",
         cascade="all, delete-orphan",
     )
     client_profile: Mapped["ClientProfile | None"] = relationship(
         back_populates="user",
         uselist=False,
+        lazy="selectin",
         cascade="all, delete-orphan",
     )
     orders: Mapped[list["Order"]] = relationship(

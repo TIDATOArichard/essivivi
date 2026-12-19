@@ -127,6 +127,7 @@ async def load_user_with_profiles(
             selectinload(User.driver_profile),
             selectinload(User.client_profile),
         )
+        .execution_options(populate_existing=True)
         .where(User.id == user_id)
     )
     return await session.scalar(stmt)

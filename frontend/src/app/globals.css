@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --bg-primary: #f4fbfe;
+    --text-primary: #0f172a;
+  }
+
+  .dark {
+    --bg-primary: #030d17;
+    --text-primary: #f1f5f9;
+  }
+
+  body {
+    @apply bg-sky-50/70 text-slate-900 dark:bg-[#04101c] dark:text-slate-100 antialiased selection:bg-cyan-500 selection:text-white;
+  }
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(14, 165, 233, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 165, 233, 0.65);
+}
+
+/* Leaflet map container overrides for dark/light clarity */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 10;
+  border-radius: 1rem;
+}

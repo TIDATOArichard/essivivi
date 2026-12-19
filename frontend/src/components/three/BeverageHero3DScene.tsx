@@ -6,6 +6,7 @@ import {
   ContactShadows,
   Environment,
   Float,
+  Lightformer,
   OrbitControls,
   RoundedBox,
   Sparkles,
@@ -223,7 +224,26 @@ export default function BeverageHero3DScene({
         <pointLight position={[4, -3, 3]} intensity={1.2} color="#fbbf24" />
 
         <Suspense fallback={null}>
-          <Environment preset="city" />
+          <Environment resolution={128}>
+            <Lightformer
+              intensity={2.4}
+              position={[0, 5, -6]}
+              scale={[10, 5, 1]}
+              color="#e0f2fe"
+            />
+            <Lightformer
+              intensity={1.8}
+              position={[-6, 2, 3]}
+              scale={[6, 4, 1]}
+              color="#22d3ee"
+            />
+            <Lightformer
+              intensity={1.6}
+              position={[6, -1, 3]}
+              scale={[6, 4, 1]}
+              color="#fbbf24"
+            />
+          </Environment>
 
           {(focusModel === "ALL" || focusModel === "BOTTLE") ? (
             <GlbBeverageAsset

@@ -8,8 +8,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-essivivi_db}
     volumes:
       - essivivi_pgdata:/var/lib/postgresql/data
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    expose:
+      - "5432"
     healthcheck:
       test:
         [
@@ -27,8 +27,8 @@ services:
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - essivivi_redisdata:/data
-    ports:
-      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    expose:
+      - "6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

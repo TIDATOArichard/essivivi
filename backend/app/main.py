@@ -4,8 +4,11 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+import socketio
+
 from app.api.v1.router import api_v1_router
 from app.core.config import settings
+from app.realtime.socket_manager import sio
 
 
 class HealthOut(BaseModel):
@@ -55,4 +58,4 @@ def create_fastapi_app() -> FastAPI:
 
 
 app = create_fastapi_app()
-asgi_app = app
+asgi_app = socketio.ASGIApp(sio, other_asgi_app=app, socketio_path="socket.io")

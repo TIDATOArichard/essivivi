@@ -12,6 +12,8 @@ from app.core.rate_limit import auth_rate_limiter
 from app.db.base import Base
 from app.db.session import get_db_session
 from app.main import app
+from app.realtime.publisher import realtime_publisher
+from app.realtime.socket_manager import connected_clients, set_socket_session_factory
 
 
 @pytest.fixture
@@ -48,6 +50,9 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
         expire_on_commit=False,
         autoflush=False,
     )
+    set_socket_session_factory(session_factory)
+    realtime_publisher.recent_events.clear()
+    connected_clients.clear()
 
     async with session_factory() as session:
         yield session

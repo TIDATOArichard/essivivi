@@ -6,21 +6,27 @@
 
 @layer base {
   :root {
-    --bg-primary: #f4fbfe;
-    --text-primary: #0f172a;
+    --bg-primary: #faf9f5;
+    --surface-card: #ffffff;
+    --text-primary: #111827;
+    --brand-emerald: #067a46;
+    --brand-amber: #d97706;
   }
 
   .dark {
-    --bg-primary: #030d17;
-    --text-primary: #f1f5f9;
+    --bg-primary: #111315;
+    --surface-card: #1a1d21;
+    --text-primary: #f3f4f6;
+    --brand-emerald: #10b981;
+    --brand-amber: #f59e0b;
   }
 
   body {
-    @apply bg-sky-50/70 text-slate-900 dark:bg-[#04101c] dark:text-slate-100 antialiased selection:bg-cyan-500 selection:text-white;
+    @apply bg-[#FAF9F5] text-slate-900 dark:bg-[#111315] dark:text-zinc-100 antialiased selection:bg-emerald-600 selection:text-white;
   }
 }
 
-/* Custom sleek scrollbars */
+/* Custom sleek commercial scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -31,15 +37,15 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(14, 165, 233, 0.35);
+  background: rgba(6, 122, 70, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(14, 165, 233, 0.65);
+  background: rgba(6, 122, 70, 0.55);
 }
 
-/* Leaflet map container overrides for dark/light clarity */
+/* Leaflet map container overrides */
 .leaflet-container {
   font-family: inherit;
   z-index: 10;

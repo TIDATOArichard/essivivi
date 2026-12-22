@@ -116,13 +116,14 @@ def test_spatial_wkt_and_haversine_lome_distances() -> None:
 
 
 def test_lome_demo_seed_specifications_and_argon2_hashing() -> None:
-    required_quartiers = {"Tokoin", "Bè", "Adidogomé", "Agoè-Nyivé", "Nyékonakpoè"}
+    required_quartiers = {"Tokoin", "Bè", "Agoè-Nyivé", "Nyékonakpoè"}
     zone_names = {z["name"] for z in LOME_ZONES}
     assert required_quartiers.issubset(zone_names)
+    assert len(LOME_ZONES) >= 12
 
     for z in LOME_ZONES:
-        assert 6.10 <= z["center_lat"] <= 6.26
-        assert 1.13 <= z["center_lng"] <= 1.36
+        assert 6.10 <= z["center_lat"] <= 6.32
+        assert 1.09 <= z["center_lng"] <= 1.38
         assert z["base_delivery_fee_fcfa"] >= 500
 
     assert any(w["is_main"] for w in LOME_WAREHOUSES)

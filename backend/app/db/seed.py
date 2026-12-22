@@ -1,4 +1,4 @@
-"""Idempotent demo dataset seeder for Lomé, Togo (ESSIVIVI)."""
+"""Idempotent demo dataset seeder & live upgrader for Grand Lomé & Environs, Togo (ESSIVIVI)."""
 
 import asyncio
 from datetime import timedelta
@@ -57,146 +57,217 @@ logger = logging.getLogger(__name__)
 
 DEMO_PASSWORD = "Essivivi2026!"
 
+# 12 Accurate WGS84 Zones covering all 13 Communes of Grand Lomé (DAGL: Golfe & Agoè-Nyivé) + Environs
+# Every polygon lies strictly on Togolese land north of the Gulf of Guinea shoreline (Boulevard du Mono)
 LOME_ZONES: list[dict[str, Any]] = [
     {
         "name": "Tokoin",
         "slug": "tokoin",
-        "description": "Cœur commercial et hospitalier de Lomé (Tokoin Séminaire, Hôpital, Habitat).",
-        "center_lat": 6.1585,
-        "center_lng": 1.2195,
-        "color_hex": "#0ea5e9",
+        "description": "Golfe 3 — CHU Sylvanus Olympio, Tokoin-Séminaire, Tokoin-Wuiti, Doulassamé, GTA & Campus UL.",
+        "center_lat": 6.1595,
+        "center_lng": 1.2185,
+        "color_hex": "#0B6E4F",
         "base_delivery_fee_fcfa": 500,
         "ring": [
-            (1.2060, 6.1460),
-            (1.2330, 6.1460),
-            (1.2330, 6.1720),
-            (1.2060, 6.1720),
+            (1.2045, 6.1440),
+            (1.2335, 6.1440),
+            (1.2335, 6.1785),
+            (1.2045, 6.1785),
         ],
     },
     {
         "name": "Bè",
         "slug": "be",
-        "description": "Quartier historique et littoral animé (Bè-Plage, Bè-Kpota, Akodésséwa).",
-        "center_lat": 6.1375,
-        "center_lng": 1.2460,
-        "color_hex": "#10b981",
+        "description": "Golfe 1 — Bè-Château, Bè-Kpota, Bè-Plage, Akodésséwa, Kanyikopé & Zone Portuaire.",
+        "center_lat": 6.1415,
+        "center_lng": 1.2565,
+        "color_hex": "#059669",
         "base_delivery_fee_fcfa": 500,
         "ring": [
-            (1.2330, 6.1240),
-            (1.2680, 6.1240),
-            (1.2680, 6.1530),
-            (1.2330, 6.1530),
+            (1.2335, 6.1275),
+            (1.2850, 6.1365),
+            (1.2850, 6.1605),
+            (1.2335, 6.1585),
+        ],
+    },
+    {
+        "name": "Centre-Ville & Assivito",
+        "slug": "assivito-amoutive",
+        "description": "Golfe 4 Centre — Grand Marché d'Assigamé, Boulevard du 13 Janvier, Hanoukopé & Amoutivé.",
+        "center_lat": 6.1295,
+        "center_lng": 1.2225,
+        "color_hex": "#D97706",
+        "base_delivery_fee_fcfa": 500,
+        "ring": [
+            (1.2125, 6.1205),
+            (1.2335, 6.1245),
+            (1.2335, 6.1440),
+            (1.2125, 6.1440),
         ],
     },
     {
         "name": "Nyékonakpoè",
         "slug": "nyekonakpoe",
-        "description": "Zone résidentielle et festive à forte densité de bars et maquis.",
-        "center_lat": 6.1365,
-        "center_lng": 1.2035,
-        "color_hex": "#f59e0b",
+        "description": "Golfe 4 Ouest — Nyékonakpoè, Rue des Flamboyants, Adjololo & Octaviano Nétimé.",
+        "center_lat": 6.1368,
+        "center_lng": 1.2038,
+        "color_hex": "#EA580C",
         "base_delivery_fee_fcfa": 500,
         "ring": [
-            (1.1930, 6.1290),
-            (1.2140, 6.1290),
-            (1.2140, 6.1460),
-            (1.1930, 6.1460),
+            (1.1985, 6.1275),
+            (1.2125, 6.1275),
+            (1.2125, 6.1455),
+            (1.1985, 6.1455),
         ],
     },
     {
         "name": "Kodjoviakopé",
         "slug": "kodjoviakope",
-        "description": "Quartier côtier frontalier réputé pour ses restaurants et terrasses.",
-        "center_lat": 6.1245,
-        "center_lng": 1.2050,
-        "color_hex": "#ec4899",
+        "description": "Golfe 4 Littoral Ouest — Frontière Aflao Ghana, Plage de Kodjoviakopé & Boulevard du Mono.",
+        "center_lat": 6.1218,
+        "center_lng": 1.2052,
+        "color_hex": "#E11D48",
         "base_delivery_fee_fcfa": 500,
         "ring": [
-            (1.1950, 6.1160),
-            (1.2180, 6.1160),
-            (1.2180, 6.1290),
-            (1.1950, 6.1290),
+            (1.1995, 6.1135),
+            (1.2125, 6.1175),
+            (1.2125, 6.1275),
+            (1.1995, 6.1275),
         ],
     },
     {
-        "name": "Hedzranawoé",
+        "name": "Hedzranawoé & Kégué",
         "slug": "hedzranawoe",
-        "description": "Pôle dynamique proche de l'aéroport et du marché d'Hedzranawoé.",
-        "center_lat": 6.1780,
-        "center_lng": 1.2390,
-        "color_hex": "#8b5cf6",
+        "description": "Golfe 2 — Aéroport International Gnassingbé Eyadéma, Marché d'Hedzranawoé, Nukafu, Cité OUA & Kégué.",
+        "center_lat": 6.1785,
+        "center_lng": 1.2445,
+        "color_hex": "#0284C7",
         "base_delivery_fee_fcfa": 600,
         "ring": [
-            (1.2260, 6.1660),
-            (1.2570, 6.1660),
-            (1.2570, 6.1930),
-            (1.2260, 6.1930),
+            (1.2335, 6.1585),
+            (1.2720, 6.1605),
+            (1.2720, 6.2020),
+            (1.2335, 6.2020),
         ],
     },
     {
-        "name": "Adidogomé",
+        "name": "Djidjolé & Agbalépédogan",
+        "slug": "djidjole-totsi",
+        "description": "Golfe 5 (Aflao-Gakli) — Djidjolé, Totsi, Agbalépédogan, Klikamé & Adidoadin.",
+        "center_lat": 6.1805,
+        "center_lng": 1.1920,
+        "color_hex": "#7C3AED",
+        "base_delivery_fee_fcfa": 600,
+        "ring": [
+            (1.1740, 6.1620),
+            (1.2045, 6.1620),
+            (1.2045, 6.2020),
+            (1.1740, 6.2020),
+        ],
+    },
+    {
+        "name": "Adidogomé & Sagbado",
         "slug": "adidogome",
-        "description": "Grand carrefour nord-ouest de Lomé en pleine expansion commerciale.",
-        "center_lat": 6.1855,
-        "center_lng": 1.1610,
-        "color_hex": "#f97316",
+        "description": "Golfe 7 & Environs Ouest — Carrefour Douane Adidogomé, Sagbado, Lankouvi, Ségbé & Aflao-Sagbado.",
+        "center_lat": 6.1885,
+        "center_lng": 1.1515,
+        "color_hex": "#F97316",
         "base_delivery_fee_fcfa": 800,
         "ring": [
-            (1.1420, 6.1680),
-            (1.1850, 6.1680),
-            (1.1850, 6.2050),
-            (1.1420, 6.2050),
+            (1.1180, 6.1640),
+            (1.1740, 6.1640),
+            (1.1740, 6.2100),
+            (1.1180, 6.2100),
         ],
     },
     {
         "name": "Agoè-Nyivé",
         "slug": "agoe-nyive",
-        "description": "Commune nord densément peuplée (Agoè Assiyéyé, Zongo, Cacavéli).",
-        "center_lat": 6.2230,
-        "center_lng": 1.2130,
-        "color_hex": "#06b6d4",
+        "description": "Agoè-Nyivé 1 — Grand Marché d'Agoè Assiyéyé, Carrefour Deux Lions, Cacavéli & Démakpoè.",
+        "center_lat": 6.2245,
+        "center_lng": 1.2085,
+        "color_hex": "#0D9488",
         "base_delivery_fee_fcfa": 800,
         "ring": [
-            (1.1900, 6.2020),
+            (1.1880, 6.2020),
             (1.2380, 6.2020),
-            (1.2380, 6.2450),
-            (1.1900, 6.2450),
+            (1.2380, 6.2520),
+            (1.1880, 6.2520),
         ],
     },
     {
-        "name": "Baguida",
-        "slug": "baguida",
-        "description": "Zone balnéaire est de Lomé regroupant hôtels, plages et espaces détente.",
-        "center_lat": 6.1615,
-        "center_lng": 1.3180,
-        "color_hex": "#14b8a6",
+        "name": "Légbassito & Vakpossito",
+        "slug": "legbassito-vakpossito",
+        "description": "Agoè-Nyivé 2 & 3 (Environs Nord-Ouest) — Vakpossito, Légbassito & Carrefour Bodjona.",
+        "center_lat": 6.2410,
+        "center_lng": 1.1675,
+        "color_hex": "#16A34A",
+        "base_delivery_fee_fcfa": 900,
+        "ring": [
+            (1.1450, 6.2150),
+            (1.1880, 6.2150),
+            (1.1880, 6.2680),
+            (1.1450, 6.2680),
+        ],
+    },
+    {
+        "name": "Zanguéra (Sanguéra)",
+        "slug": "zanguera",
+        "description": "Agoè-Nyivé 5 (Environs Ouest RN5) — Sanguéra, Kohé & Axe Lomé–Kpalimé.",
+        "center_lat": 6.2265,
+        "center_lng": 1.1220,
+        "color_hex": "#CA8A04",
         "base_delivery_fee_fcfa": 1000,
         "ring": [
-            (1.2880, 6.1450),
-            (1.3450, 6.1450),
-            (1.3450, 6.1800),
-            (1.2880, 6.1800),
+            (1.0950, 6.2050),
+            (1.1450, 6.2050),
+            (1.1450, 6.2520),
+            (1.0950, 6.2520),
+        ],
+    },
+    {
+        "name": "Baguida, Avépozo & Kpogan",
+        "slug": "baguida",
+        "description": "Golfe 6 (Environs Est Littoral RN2) — Monument de Baguida, Plage d'Avépozo, Kpogan & Dévégo.",
+        "center_lat": 6.1645,
+        "center_lng": 1.3240,
+        "color_hex": "#0891B2",
+        "base_delivery_fee_fcfa": 1000,
+        "ring": [
+            (1.2850, 6.1445),
+            (1.3720, 6.1630),
+            (1.3720, 6.1950),
+            (1.2850, 6.1850),
         ],
     },
 ]
 
 LOME_WAREHOUSES: list[dict[str, Any]] = [
     {
-        "name": "Dépôt Central ESSIVIVI – Tokoin Séminaire",
+        "name": "Dépôt Central ESSIVIVI – Tokoin & Zone Industrielle",
         "code": "WH-LOME-CENTRAL",
-        "address": "Boulevard du 13 Janvier, Tokoin Séminaire, Lomé",
+        "address": "Boulevard du 13 Janvier / Tokoin-Séminaire, Lomé, Togo",
         "phone": "+22822214500",
         "lat": 6.1612,
         "lng": 1.2218,
         "is_main": True,
     },
     {
-        "name": "Dépôt Relais ESSIVIVI – Agoè Assiyéyé",
+        "name": "Dépôt Nord ESSIVIVI – Agoè-Assiyéyé RN1",
         "code": "WH-AGOE-NORD",
-        "address": "Route Nationale N1, face Marché Agoè Assiyéyé, Lomé",
+        "address": "Route Nationale N1, face Grand Marché d'Agoè Assiyéyé, Grand Lomé",
         "phone": "+22822258810",
-        "lat": 6.2185,
-        "lng": 1.2095,
+        "lat": 6.2248,
+        "lng": 1.2082,
+        "is_main": False,
+    },
+    {
+        "name": "Dépôt Littoral Est ESSIVIVI – Rond-Point Port & Baguida",
+        "code": "WH-BAGUIDA-EST",
+        "address": "Route Internationale Lomé–Aného (RN2), Zone Portuaire / Baguida",
+        "phone": "+22822271940",
+        "lat": 6.1565,
+        "lng": 1.2980,
         "is_main": False,
     },
 ]
@@ -207,15 +278,16 @@ ESSIVIVI_PRODUCTS: list[dict[str, Any]] = [
         "name": "Flag Spéciale 65cl (Casier x12)",
         "brand": "BB Lomé",
         "category": ProductCategory.BEER,
-        "packaging": "Casier de 12 bouteilles verre",
+        "packaging": "Casier de 12 bouteilles verre consignées 65cl",
         "volume_ml": 650,
         "unit_price_fcfa": 7800,
         "crate_size": 12,
-        "color_hex": "#eab308",
-        "model_3d_type": Model3DType.CRATE,
-        "model_3d_path": "/models/essivivi_crate.glb",
+        "color_hex": "#DC2626",
+        "model_3d_type": Model3DType.BOTTLE,
+        "model_3d_path": "/models/essivivi_bottle.glb",
+        "image_url": "/images/products/flag-speciale.jpg",
         "low_stock_threshold": 25,
-        "description": "Bière blonde emblématique brassée à Lomé, livrée bien fraîche en casier consigné.",
+        "description": "La bière blonde Pils de référence brassée par BB Lomé (5,2°), livrée glacée à 4°C en bouteilles verre 65cl.",
         "wh_qty": 160,
     },
     {
@@ -223,47 +295,50 @@ ESSIVIVI_PRODUCTS: list[dict[str, Any]] = [
         "name": "Beaufort Lager 50cl (Pack x6)",
         "brand": "BB Lomé",
         "category": ProductCategory.BEER,
-        "packaging": "Pack de 6 bouteilles verre",
+        "packaging": "Pack de 6 bouteilles verre émeraude 50cl",
         "volume_ml": 500,
         "unit_price_fcfa": 4200,
         "crate_size": 6,
-        "color_hex": "#16a34a",
+        "color_hex": "#059669",
         "model_3d_type": Model3DType.BOTTLE,
         "model_3d_path": "/models/essivivi_bottle.glb",
+        "image_url": "/images/products/beaufort-lager.jpg",
         "low_stock_threshold": 20,
-        "description": "Lager premium rafraîchissante très prisée dans les bars et restaurants de Lomé.",
+        "description": "Bière blonde premium fine et désaltérante (4,6°) en bouteille verte emblématique BB Lomé.",
         "wh_qty": 120,
     },
     {
         "sku": "ESS-BIERE-PILS-C12",
-        "name": "Pils Togo 65cl (Casier x12)",
+        "name": "Pils BB Lomé 65cl (Casier x12)",
         "brand": "BB Lomé",
         "category": ProductCategory.BEER,
-        "packaging": "Casier de 12 bouteilles verre",
+        "packaging": "Casier de 12 bouteilles verre 65cl",
         "volume_ml": 650,
         "unit_price_fcfa": 6600,
         "crate_size": 12,
-        "color_hex": "#f59e0b",
+        "color_hex": "#D97706",
         "model_3d_type": Model3DType.CRATE,
         "model_3d_path": "/models/essivivi_crate.glb",
+        "image_url": "/images/products/pils-togo.jpg",
         "low_stock_threshold": 25,
-        "description": "La Pils togolaise authentique, incontournable des maquis de Tokoin et Bè.",
+        "description": "La Pils historique du Togo par BB Lomé, incontournable des maquis et terrasses de Tokoin à Baguida.",
         "wh_qty": 145,
     },
     {
         "sku": "ESS-BIERE-CASTEL-C12",
         "name": "Castel Beer 65cl (Casier x12)",
-        "brand": "Castel",
+        "brand": "BB Lomé",
         "category": ProductCategory.BEER,
-        "packaging": "Casier de 12 bouteilles verre",
+        "packaging": "Casier de 12 bouteilles verre 65cl",
         "volume_ml": 650,
         "unit_price_fcfa": 7200,
         "crate_size": 12,
-        "color_hex": "#dc2626",
+        "color_hex": "#B91C1C",
         "model_3d_type": Model3DType.CRATE,
         "model_3d_path": "/models/essivivi_crate.glb",
+        "image_url": "/images/products/castel-beer.jpg",
         "low_stock_threshold": 20,
-        "description": "Bière blonde équilibrée en casier de 12 bouteilles 65cl.",
+        "description": "Bière blonde de caractère au goût rond et houblonné, livrée fraîche en casier complet.",
         "wh_qty": 110,
     },
     {
@@ -271,95 +346,101 @@ ESSIVIVI_PRODUCTS: list[dict[str, Any]] = [
         "name": "Awooyo Spéciale 65cl (Pack x6)",
         "brand": "BB Lomé",
         "category": ProductCategory.BEER,
-        "packaging": "Pack de 6 bouteilles",
+        "packaging": "Pack de 6 bouteilles verre 65cl",
         "volume_ml": 650,
         "unit_price_fcfa": 4500,
         "crate_size": 6,
-        "color_hex": "#7c2d12",
+        "color_hex": "#78350F",
         "model_3d_type": Model3DType.BOTTLE,
         "model_3d_path": "/models/essivivi_bottle.glb",
+        "image_url": "/images/products/awooyo-speciale.jpg",
         "low_stock_threshold": 20,
-        "description": "Bière brune de caractère appréciée lors des soirées loméennes.",
-        "wh_qty": 14,  # Intentionally below threshold (20) to trigger live LOW_STOCK alert!
+        "description": "Bière brune puissante et maltée brassée au Togo, très appréciée en soirée à Lomé.",
+        "wh_qty": 14,
     },
     {
         "sku": "ESS-BIERE-DJAMA-CAN6",
-        "name": "Djama Pilsner 33cl (Pack x6 Canettes)",
+        "name": "Djama Pilsner 33cl (Pack x6)",
         "brand": "SNB Togo",
         "category": ProductCategory.BEER,
-        "packaging": "Pack de 6 canettes aluminium",
+        "packaging": "Pack de 6 canettes & bouteilles 33cl",
         "volume_ml": 330,
         "unit_price_fcfa": 3600,
         "crate_size": 6,
-        "color_hex": "#d97706",
+        "color_hex": "#CA8A04",
         "model_3d_type": Model3DType.CAN,
         "model_3d_path": "/models/essivivi_can.glb",
+        "image_url": "/images/products/djama-pilsner.jpg",
         "low_stock_threshold": 20,
-        "description": "Pilsner togolaise SNB en canette fraîcheur rapide à glacer.",
+        "description": "Pilsner togolaise de tradition allemande brassée par la SNB, pure malt et ultra-rafraîchissante.",
         "wh_qty": 95,
     },
     {
         "sku": "ESS-SODA-YOUKI-COCKTAIL",
-        "name": "Youki Cocktail 50cl (Pack x12)",
-        "brand": "Youki",
+        "name": "Youki Cocktail de Fruits 50cl (Pack x12)",
+        "brand": "Youki • BB Lomé",
         "category": ProductCategory.SODA,
-        "packaging": "Pack de 12 bouteilles",
+        "packaging": "Casier/Pack de 12 bouteilles verre 50cl",
         "volume_ml": 500,
         "unit_price_fcfa": 4800,
         "crate_size": 12,
-        "color_hex": "#fb923c",
+        "color_hex": "#EA580C",
         "model_3d_type": Model3DType.BOTTLE,
         "model_3d_path": "/models/essivivi_bottle.glb",
+        "image_url": "/images/products/youki-cocktail.jpg",
         "low_stock_threshold": 25,
-        "description": "Le célèbre soda fruité Youki Cocktail de Lomé, pétillant et gourmand.",
+        "description": "Le soda fruité iconique du Togo aux arômes exotiques pétillants, servi glacé.",
         "wh_qty": 150,
     },
     {
         "sku": "ESS-SODA-YOUKI-POMELO",
-        "name": "Youki Pomelo 33cl (Pack x12 Canettes)",
-        "brand": "Youki",
+        "name": "Youki Pomelo 33cl (Pack x12)",
+        "brand": "Youki • BB Lomé",
         "category": ProductCategory.SODA,
-        "packaging": "Pack de 12 canettes aluminium",
+        "packaging": "Pack de 12 canettes fraîcheur 33cl",
         "volume_ml": 330,
         "unit_price_fcfa": 4500,
         "crate_size": 12,
-        "color_hex": "#facc15",
+        "color_hex": "#F59E0B",
         "model_3d_type": Model3DType.CAN,
         "model_3d_path": "/models/essivivi_can.glb",
+        "image_url": "/images/products/youki-pomelo.jpg",
         "low_stock_threshold": 20,
-        "description": "Fraîcheur pamplemousse intense en canettes glacées.",
+        "description": "Boisson gazeuse rafraîchissante au pamplemousse rose Youki, idéale sous le soleil de Lomé.",
         "wh_qty": 130,
     },
     {
         "sku": "ESS-SODA-COCA-P12",
-        "name": "Coca-Cola Original 50cl (Pack x12)",
+        "name": "Coca-Cola Original Verre 50cl (Casier x12)",
         "brand": "Coca-Cola",
         "category": ProductCategory.SODA,
-        "packaging": "Pack de 12 bouteilles",
+        "packaging": "Casier de 12 bouteilles verre contour 50cl",
         "volume_ml": 500,
         "unit_price_fcfa": 5400,
         "crate_size": 12,
-        "color_hex": "#ef4444",
+        "color_hex": "#DC2626",
         "model_3d_type": Model3DType.BOTTLE,
         "model_3d_path": "/models/essivivi_bottle.glb",
+        "image_url": "/images/products/coca-cola.jpg",
         "low_stock_threshold": 25,
-        "description": "Coca-Cola servi ultra-frais pour restaurants, événements et particuliers.",
+        "description": "Vraies bouteilles en verre Coca-Cola bien glacées pour restaurants, fêtes et maquis.",
         "wh_qty": 180,
     },
     {
         "sku": "ESS-SODA-FANTA-CAN12",
-        "name": "Fanta Orange 33cl (Pack x12 Canettes)",
+        "name": "Fanta Orange 33cl (Pack x12)",
         "brand": "Coca-Cola",
         "category": ProductCategory.SODA,
-        "packaging": "Pack de 12 canettes aluminium",
+        "packaging": "Pack de 12 canettes 33cl",
         "volume_ml": 330,
         "unit_price_fcfa": 4800,
         "crate_size": 12,
-        "color_hex": "#f97316",
+        "color_hex": "#F97316",
         "model_3d_type": Model3DType.CAN,
         "model_3d_path": "/models/essivivi_can.glb",
+        "image_url": "/images/products/fanta-orange.jpg",
         "low_stock_threshold": 20,
-        "description": "Boisson gazeuse à l'orange pétillante en format canette 33cl.",
+        "description": "Fanta Orange pétillant livré bien frais partout dans le Grand Lomé.",
         "wh_qty": 115,
     },
     {
@@ -367,31 +448,33 @@ ESSIVIVI_PRODUCTS: list[dict[str, Any]] = [
         "name": "Vitalo Grenadine 30cl (Casier x24)",
         "brand": "BB Lomé",
         "category": ProductCategory.JUICE,
-        "packaging": "Casier de 24 bouteilles verre",
+        "packaging": "Casier de 24 bouteilles verre 30cl",
         "volume_ml": 300,
         "unit_price_fcfa": 7200,
         "crate_size": 24,
-        "color_hex": "#e11d48",
+        "color_hex": "#E11D48",
         "model_3d_type": Model3DType.CRATE,
         "model_3d_path": "/models/essivivi_crate.glb",
+        "image_url": "/images/products/vitalo-grenadine.jpg",
         "low_stock_threshold": 15,
-        "description": "Boisson douce à la grenadine adorée des familles togolaises.",
+        "description": "Douceur fruitée à la grenadine en bouteille verre, incontournable des réceptions à Lomé.",
         "wh_qty": 85,
     },
     {
         "sku": "ESS-EAU-VOLTIC-P6",
-        "name": "Eau Minérale Voltic 1.5L (Pack x6)",
-        "brand": "Voltic",
+        "name": "Eau Minérale Voltic Togo 1.5L (Fardeau x6)",
+        "brand": "Voltic Togo",
         "category": ProductCategory.WATER,
-        "packaging": "Fardeau de 6 bouteilles 1.5L",
+        "packaging": "Fardeau scellé de 6 bouteilles 1.5L",
         "volume_ml": 1500,
         "unit_price_fcfa": 2400,
         "crate_size": 6,
-        "color_hex": "#0284c7",
+        "color_hex": "#0284C7",
         "model_3d_type": Model3DType.BOTTLE,
         "model_3d_path": "/models/essivivi_bottle.glb",
+        "image_url": "/images/products/eau-voltic.jpg",
         "low_stock_threshold": 35,
-        "description": "Eau minérale naturelle pure indispensable au quotidien à Lomé.",
+        "description": "Eau minérale naturelle de référence au Togo en fardeau de 6 × 1,5 L.",
         "wh_qty": 240,
     },
     {
@@ -399,31 +482,33 @@ ESSIVIVI_PRODUCTS: list[dict[str, Any]] = [
         "name": "Eau Thermale Possotomé Gazeuse 1L (Pack x6)",
         "brand": "Possotomé",
         "category": ProductCategory.WATER,
-        "packaging": "Pack de 6 bouteilles",
+        "packaging": "Pack de 6 bouteilles 1L",
         "volume_ml": 1000,
         "unit_price_fcfa": 3300,
         "crate_size": 6,
-        "color_hex": "#0d9488",
+        "color_hex": "#0D9488",
         "model_3d_type": Model3DType.BOTTLE,
         "model_3d_path": "/models/essivivi_bottle.glb",
+        "image_url": "/images/products/eau-possotome.jpg",
         "low_stock_threshold": 20,
-        "description": "Eau minérale naturellement pétillante pour tables et hôtels.",
+        "description": "Eau minérale thermale naturellement pétillante pour tables gastronomiques et hôtels de Lomé.",
         "wh_qty": 90,
     },
     {
         "sku": "ESS-ENERGY-XXL-CAN12",
-        "name": "XXL Energy 33cl (Pack x12 Canettes)",
+        "name": "XXL Energy 33cl (Pack x12)",
         "brand": "BB Lomé",
         "category": ProductCategory.ENERGY,
-        "packaging": "Pack de 12 canettes aluminium",
+        "packaging": "Pack de 12 canettes 33cl",
         "volume_ml": 330,
         "unit_price_fcfa": 6000,
         "crate_size": 12,
-        "color_hex": "#4f46e5",
+        "color_hex": "#1D4ED8",
         "model_3d_type": Model3DType.CAN,
         "model_3d_path": "/models/essivivi_can.glb",
+        "image_url": "/images/products/xxl-energy.jpg",
         "low_stock_threshold": 18,
-        "description": "Boisson énergisante intense en pack de 12 canettes.",
+        "description": "Boisson énergisante glacée XXL Energy distribuée dans tout Lomé.",
         "wh_qty": 105,
     },
 ]
@@ -441,17 +526,108 @@ def _ring_to_geojson(ring: list[tuple[float, float]]) -> str:
     )
 
 
+async def _sync_existing_catalog_and_greater_lome(session: AsyncSession) -> None:
+    """Upsert product photographs, descriptions, and Greater Lomé environs zones on existing DBs."""
+    existing_zones = {
+        z.slug: z for z in (await session.scalars(select(Zone))).all()
+    }
+    for z_spec in LOME_ZONES:
+        slug = z_spec["slug"]
+        if slug in existing_zones:
+            z = existing_zones[slug]
+            z.name = z_spec["name"]
+            z.description = z_spec["description"]
+            z.center_lat = z_spec["center_lat"]
+            z.center_lng = z_spec["center_lng"]
+            z.boundary = make_polygon_wkt(z_spec["ring"])
+            z.polygon_geojson = _ring_to_geojson(z_spec["ring"])
+            z.color_hex = z_spec["color_hex"]
+            z.base_delivery_fee_fcfa = z_spec["base_delivery_fee_fcfa"]
+        else:
+            session.add(
+                Zone(
+                    name=z_spec["name"],
+                    slug=slug,
+                    description=z_spec["description"],
+                    center_lat=z_spec["center_lat"],
+                    center_lng=z_spec["center_lng"],
+                    boundary=make_polygon_wkt(z_spec["ring"]),
+                    polygon_geojson=_ring_to_geojson(z_spec["ring"]),
+                    color_hex=z_spec["color_hex"],
+                    base_delivery_fee_fcfa=z_spec["base_delivery_fee_fcfa"],
+                )
+            )
+
+    existing_wh = {
+        w.code: w for w in (await session.scalars(select(Warehouse))).all()
+    }
+    newly_added_warehouses: list[Warehouse] = []
+    for w_spec in LOME_WAREHOUSES:
+        if w_spec["code"] in existing_wh:
+            w = existing_wh[w_spec["code"]]
+            w.name = w_spec["name"]
+            w.address = w_spec["address"]
+            w.lat = w_spec["lat"]
+            w.lng = w_spec["lng"]
+            w.location = make_point_wkt(w_spec["lat"], w_spec["lng"])
+        else:
+            new_wh = Warehouse(
+                name=w_spec["name"],
+                code=w_spec["code"],
+                address=w_spec["address"],
+                phone=w_spec["phone"],
+                lat=w_spec["lat"],
+                lng=w_spec["lng"],
+                location=make_point_wkt(w_spec["lat"], w_spec["lng"]),
+                is_main=w_spec["is_main"],
+            )
+            session.add(new_wh)
+            newly_added_warehouses.append(new_wh)
+    await session.flush()
+
+    existing_prods = {
+        p.sku: p for p in (await session.scalars(select(Product))).all()
+    }
+    for p_spec in ESSIVIVI_PRODUCTS:
+        p = existing_prods.get(p_spec["sku"])
+        if p is not None:
+            p.name = p_spec["name"]
+            p.brand = p_spec["brand"]
+            p.packaging = p_spec["packaging"]
+            p.image_url = p_spec["image_url"]
+            p.color_hex = p_spec["color_hex"]
+            p.model_3d_type = p_spec["model_3d_type"]
+            p.model_3d_path = p_spec["model_3d_path"]
+            p.description = p_spec["description"]
+            for nw in newly_added_warehouses:
+                session.add(
+                    WarehouseStock(
+                        warehouse_id=nw.id,
+                        product_id=p.id,
+                        quantity=max(20, p_spec["wh_qty"] // 2),
+                        reserved_quantity=0,
+                        low_stock_threshold=p_spec["low_stock_threshold"],
+                    )
+                )
+
+    await session.commit()
+
+
 async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
-    """Populate Lomé demo data if database is empty. Safe and idempotent."""
+    """Populate Greater Lomé demo data if empty, or sync photos & environs zones if existing."""
     existing_users = await session.scalar(select(func.count()).select_from(User))
     if existing_users and existing_users > 0:
-        logger.info("ESSIVIVI demo data already present (%s users). Skipping seed.", existing_users)
-        return {"seeded": 0, "existing_users": int(existing_users)}
+        await _sync_existing_catalog_and_greater_lome(session)
+        logger.info(
+            "ESSIVIVI existing DB synced with Greater Lomé zones & real beverage photos (%s users).",
+            existing_users,
+        )
+        return {"seeded": 0, "synced": 1, "existing_users": int(existing_users)}
 
     now = utc_now()
     pwd_hash = hash_password(DEMO_PASSWORD)
 
-    # 1. System Config (Configurable Assignment Algorithm)
+    # 1. System Config
     session.add(
         SystemConfig(
             key="assignment_algorithm",
@@ -469,7 +645,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
         )
     )
 
-    # 2. Zones of Lomé
+    # 2. Zones of Greater Lomé & Environs
     zones_by_slug: dict[str, Zone] = {}
     for z_spec in LOME_ZONES:
         zone = Zone(
@@ -504,7 +680,6 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
 
     await session.flush()
     main_wh = warehouses[0]
-    north_wh = warehouses[1]
 
     # 4. Products & Warehouse Stocks
     products_by_sku: dict[str, Product] = {}
@@ -521,6 +696,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
             color_hex=p_spec["color_hex"],
             model_3d_type=p_spec["model_3d_type"],
             model_3d_path=p_spec["model_3d_path"],
+            image_url=p_spec["image_url"],
             low_stock_threshold=p_spec["low_stock_threshold"],
             description=p_spec["description"],
             is_active=True,
@@ -530,9 +706,8 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
 
     await session.flush()
 
-    # Manager User
     manager = User(
-        full_name="Ama Kpegba (Gestionnaire Lomé)",
+        full_name="Ama Kpegba (Gestionnaire Grand Lomé)",
         email="admin@essivivi.tg",
         phone="+22890000100",
         password_hash=pwd_hash,
@@ -545,25 +720,21 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
     for p_spec in ESSIVIVI_PRODUCTS:
         prod = products_by_sku[p_spec["sku"]]
         qty_main = p_spec["wh_qty"]
-        qty_north = max(18, qty_main // 2)
-        session.add(
-            WarehouseStock(
-                warehouse_id=main_wh.id,
-                product_id=prod.id,
-                quantity=qty_main,
-                reserved_quantity=0,
-                low_stock_threshold=p_spec["low_stock_threshold"],
+        for wh in warehouses:
+            qty_wh = qty_main if wh.is_main else max(20, qty_main // 2)
+            session.add(
+                WarehouseStock(
+                    warehouse_id=wh.id,
+                    product_id=prod.id,
+                    quantity=qty_wh,
+                    reserved_quantity=0,
+                    low_stock_threshold=(
+                        p_spec["low_stock_threshold"]
+                        if wh.is_main
+                        else max(10, p_spec["low_stock_threshold"] // 2)
+                    ),
+                )
             )
-        )
-        session.add(
-            WarehouseStock(
-                warehouse_id=north_wh.id,
-                product_id=prod.id,
-                quantity=qty_north,
-                reserved_quantity=0,
-                low_stock_threshold=max(10, p_spec["low_stock_threshold"] // 2),
-            )
-        )
         session.add(
             StockMovement(
                 product_id=prod.id,
@@ -623,7 +794,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
             "deliveries": 49,
             "earnings": 41200,
             "active_orders": 0,
-            "stock_level": "PARTIAL",  # Demonstrates warehouse restock detour when needed
+            "stock_level": "PARTIAL",
         },
         {
             "name": "Yawovi Tetteh",
@@ -726,7 +897,6 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
             )
         )
 
-        # Populate embedded vehicle stock
         for idx, prod in enumerate(products_by_sku.values()):
             level = d_spec["stock_level"]
             if level == "HIGH":
@@ -734,7 +904,6 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
             elif level == "FULL":
                 qty = 8 if idx < 10 else 5
             elif level == "PARTIAL":
-                # Only carries water & sodas in low amounts so large beer orders trigger restock evaluation
                 qty = 2 if prod.category == ProductCategory.BEER else 5
             else:
                 qty = 4
@@ -747,7 +916,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
                 )
             )
 
-    # 6. Clients across Lomé neighborhoods
+    # 6. Clients across Greater Lomé & Environs
     clients_spec = [
         {
             "name": "Mensavi Lawson",
@@ -756,7 +925,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
             "email": "maquis.palmier@client.tg",
             "phone": "+22891220001",
             "zone": "tokoin",
-            "address": "Rue de l'OCAM, Tokoin Habitat, Lomé",
+            "address": "Rue de l'OCAM, Tokoin-Habitat, Lomé",
             "lat": 6.1552,
             "lng": 1.2168,
             "regularity": 98.5,
@@ -808,7 +977,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
             "email": "boutique.agoe@client.tg",
             "phone": "+22891220005",
             "zone": "agoe-nyive",
-            "address": "Carrefour Deux Lions, Agoè-Nyivé, Lomé",
+            "address": "Carrefour Deux Lions, Agoè-Assiyéyé, Grand Lomé",
             "lat": 6.2205,
             "lng": 1.2148,
             "regularity": 72.0,
@@ -821,7 +990,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
             "email": "afiwa.dogbe@client.tg",
             "phone": "+22891220006",
             "zone": "adidogome",
-            "address": "Quartier Douane, Adidogomé, Lomé",
+            "address": "Carrefour Douane, Adidogomé – Sagbado, Grand Lomé",
             "lat": 6.1862,
             "lng": 1.1628,
             "regularity": 64.0,
@@ -861,23 +1030,19 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
         await session.flush()
         client_users.append((c_user, c_prof))
 
-    # 7. Historical Delivered Orders (for rich Client Analytics: top, regular, frequent, favorites)
+    # 7. Historical Delivered Orders
     historical_blueprints = [
-        # Maquis Le Palmier d'Or (Client 0) - 5 orders -> Favorite & Most Regular Client!
         (0, 0, [("ESS-BIERE-FLAG-C12", 4), ("ESS-SODA-YOUKI-COCKTAIL", 3)], PaymentMethod.TMONEY, 18, 5, "Livraison impeccable et ultra rapide !"),
         (0, 0, [("ESS-BIERE-FLAG-C12", 5), ("ESS-BIERE-BEAUFORT-P6", 4)], PaymentMethod.TMONEY, 14, 5, "Toujours bien frais, merci Koffi."),
         (0, 2, [("ESS-BIERE-PILS-C12", 4), ("ESS-EAU-VOLTIC-P6", 5)], PaymentMethod.FLOOZ, 10, 5, "Parfait pour le week-end."),
         (0, 0, [("ESS-BIERE-FLAG-C12", 6), ("ESS-SODA-COCA-P12", 2)], PaymentMethod.TMONEY, 5, 5, "Service numéro 1 à Tokoin."),
         (0, 0, [("ESS-BIERE-FLAG-C12", 3), ("ESS-JUS-VITALO-C24", 2)], PaymentMethod.CASH, 1, 5, "Rien à redire."),
-        # Bar La Lagune (Client 1) - 4 orders -> High frequency
         (1, 1, [("ESS-BIERE-PILS-C12", 4), ("ESS-BIERE-DJAMA-CAN6", 4)], PaymentMethod.FLOOZ, 16, 5, "Super service à Bè-Plage."),
         (1, 1, [("ESS-BIERE-CASTEL-C12", 3), ("ESS-SODA-YOUKI-POMELO", 3)], PaymentMethod.CASH, 11, 4, "Bon suivi sur la carte."),
         (1, 0, [("ESS-BIERE-PILS-C12", 5), ("ESS-ENERGY-XXL-CAN12", 2)], PaymentMethod.TMONEY, 6, 5, "Très ponctuel !"),
         (1, 1, [("ESS-BIERE-DJAMA-CAN6", 5), ("ESS-EAU-VOLTIC-P6", 3)], PaymentMethod.FLOOZ, 2, 5, "Top !"),
-        # Restaurant Chez Broda (Client 2) - 2 orders
         (2, 0, [("ESS-SODA-COCA-P12", 4), ("ESS-EAU-POSSOTOME-P6", 4)], PaymentMethod.TMONEY, 9, 5, "Bouteilles intactes et bien fraîches."),
         (2, 2, [("ESS-SODA-YOUKI-COCKTAIL", 3), ("ESS-BIERE-BEAUFORT-P6", 3)], PaymentMethod.CASH, 3, 5, "Excellent."),
-        # Boutique Fraîcheur Agoè (Client 4) - 1 large wholesale order
         (4, 2, [("ESS-EAU-VOLTIC-P6", 10), ("ESS-SODA-FANTA-CAN12", 4)], PaymentMethod.TMONEY, 4, 5, "Fourgonnette bien équipée."),
     ]
 
@@ -957,7 +1122,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
                 phone_number=c_user.phone,
                 amount_fcfa=order.total_fcfa,
                 status=TransactionStatus.SUCCESS,
-                external_ref=f"SIM-TG-{seq:06d}",
+                external_ref=f"TX-TG-{seq:06d}",
                 idempotency_key=f"seed-pay-{seq:04d}",
                 confirmed_at=delivered_ts,
                 created_at=created_ts,
@@ -981,7 +1146,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
         c_prof.last_order_at = delivered_ts
         seq += 1
 
-    # 8. One Live Active Order (EN_ROUTE with Driver 3 Edem Lawson to Maquis Étoile du Golfe)
+    # 8. Live Active Order
     live_client_user, live_client_prof = client_users[3]
     live_driver = driver_profiles[3]
     live_zone = zones_by_slug["nyekonakpoe"]
@@ -1072,7 +1237,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
             actor_role=UserRole.MANAGER.value,
             action="SYSTEM_SEED_INITIALIZED",
             entity_type="system",
-            entity_id="lome-demo-v1",
+            entity_id="grand-lome-v2",
             details={
                 "zones": len(LOME_ZONES),
                 "warehouses": len(LOME_WAREHOUSES),
@@ -1085,7 +1250,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
     )
 
     await session.commit()
-    logger.info("ESSIVIVI Lomé demo seed completed successfully.")
+    logger.info("ESSIVIVI Grand Lomé seed completed successfully.")
     return {
         "seeded": 1,
         "zones": len(LOME_ZONES),

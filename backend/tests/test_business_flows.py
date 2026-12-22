@@ -194,5 +194,5 @@ async def test_full_three_spaces_interaction_flow(
 
     surv = await client.get("/api/v1/surveillance/live", headers=mgr_headers)
     assert surv.status_code == 200
-    assert len(surv.json()["zones"]) == 8
+    assert len(surv.json()["zones"]) >= 12
     assert len(surv.json()["drivers"]) == 5

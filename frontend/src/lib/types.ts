@@ -116,6 +116,7 @@ export interface Product {
   volume_ml: number;
   unit_price_fcfa: number;
   crate_size: number;
+  image_url: string;
   color_hex: string;
   model_3d_type: "BOTTLE" | "CAN" | "CRATE";
   model_3d_path: string;
@@ -132,6 +133,7 @@ export interface OrderItem {
   product_id: string;
   product_sku: string;
   product_name: string;
+  image_url: string;
   color_hex: string;
   quantity: number;
   unit_price_fcfa: number;
@@ -210,6 +212,7 @@ export interface DriverStockBrief {
   product_id: string;
   product_sku: string;
   product_name: string;
+  image_url: string;
   color_hex: string;
   quantity: number;
   reserved_quantity: number;
@@ -259,6 +262,7 @@ export interface DashboardOverview {
     product_name: string;
     units_sold: number;
     revenue_fcfa: number;
+    image_url?: string;
     color_hex: string;
   }>;
 }
@@ -281,6 +285,7 @@ export interface ClientAnalyticsItem {
     product_id: string;
     product_name: string;
     brand?: string;
+    image_url?: string;
     color_hex?: string;
     total_units: number;
   }>;
@@ -303,6 +308,7 @@ export interface ClientsAnalyticsReport {
     product_id: string;
     product_name: string;
     brand?: string;
+    image_url?: string;
     color_hex?: string;
     total_units: number;
   }>;

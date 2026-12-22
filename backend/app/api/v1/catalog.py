@@ -66,6 +66,7 @@ class ProductOut(BaseModel):
     color_hex: str
     model_3d_type: Model3DType
     model_3d_path: str
+    image_url: str
     low_stock_threshold: int
     description: str | None
     is_active: bool
@@ -85,6 +86,7 @@ class ProductCreateRequest(BaseModel):
     crate_size: int = Field(default=12, ge=1, le=48)
     color_hex: str = Field(default="#0ea5e9", max_length=16)
     model_3d_type: Model3DType = Model3DType.BOTTLE
+    image_url: str = Field(default="/images/products/flag-speciale.jpg", max_length=255)
     low_stock_threshold: int = Field(default=20, ge=1)
     initial_warehouse_qty: int = Field(default=50, ge=0)
     description: str | None = None
@@ -198,6 +200,7 @@ async def list_products(
                 color_hex=p.color_hex,
                 model_3d_type=p.model_3d_type,
                 model_3d_path=p.model_3d_path,
+                image_url=p.image_url,
                 low_stock_threshold=p.low_stock_threshold,
                 description=p.description,
                 is_active=p.is_active,
@@ -237,6 +240,7 @@ async def create_product(
         color_hex=payload.color_hex,
         model_3d_type=payload.model_3d_type,
         model_3d_path=MODEL_PATHS[payload.model_3d_type],
+        image_url=payload.image_url,
         low_stock_threshold=payload.low_stock_threshold,
         description=payload.description,
         is_active=True,
@@ -300,6 +304,7 @@ async def create_product(
         color_hex=product.color_hex,
         model_3d_type=product.model_3d_type,
         model_3d_path=product.model_3d_path,
+        image_url=product.image_url,
         low_stock_threshold=product.low_stock_threshold,
         description=product.description,
         is_active=product.is_active,

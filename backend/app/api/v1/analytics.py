@@ -149,6 +149,7 @@ async def get_manager_dashboard_overview(
                         "product_name": p_name,
                         "units_sold": 0,
                         "revenue_fcfa": 0,
+                        "image_url": it.product.image_url if it.product else "/images/products/flag-speciale.jpg",
                         "color_hex": it.product.color_hex if it.product else "#0ea5e9",
                     },
                 )
@@ -226,6 +227,7 @@ async def get_client_analytics_report(
                     "product_id": key,
                     "product_name": it.product.name,
                     "brand": it.product.brand,
+                    "image_url": it.product.image_url,
                     "color_hex": it.product.color_hex,
                 }
 
@@ -371,6 +373,7 @@ async def get_client_recommendations(
             "category": p.category.value,
             "packaging": p.packaging,
             "unit_price_fcfa": p.unit_price_fcfa,
+            "image_url": p.image_url,
             "color_hex": p.color_hex,
             "model_3d_type": p.model_3d_type.value,
             "reason": (

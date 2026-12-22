@@ -37,8 +37,8 @@ import type {
 const LomeLiveMap = dynamic(() => import("@/components/maps/LomeLiveMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-[460px] rounded-2xl bg-slate-900/50 animate-pulse flex items-center justify-center text-xs text-cyan-400">
-      Chargement de la carte OpenStreetMap de Lomé...
+    <div className="h-[460px] rounded-2xl bg-stone-200/70 dark:bg-zinc-900 animate-pulse flex items-center justify-center text-xs font-bold text-[#067A46]">
+      Chargement de la carte OpenStreetMap du Grand Lomé...
     </div>
   ),
 });
@@ -48,8 +48,8 @@ const LomeCity3DView = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[500px] rounded-2xl bg-slate-950 animate-pulse flex items-center justify-center text-xs text-cyan-400">
-        Initialisation WebGL de la Ville de Lomé en 3D...
+      <div className="h-[500px] rounded-2xl bg-[#09120e] animate-pulse flex items-center justify-center text-xs font-bold text-emerald-400">
+        Initialisation 3D du Grand Lomé &amp; Environs...
       </div>
     ),
   }
@@ -70,6 +70,7 @@ interface WarehouseStockRow {
   product_id: string;
   product_sku: string;
   product_name: string;
+  image_url?: string;
   category: string;
   quantity: number;
   reserved_quantity: number;
@@ -92,6 +93,7 @@ interface StocksOverviewData {
       product_id: string;
       product_sku: string;
       product_name: string;
+      image_url?: string;
       color_hex: string;
       quantity: number;
       reserved_quantity: number;
@@ -489,7 +491,7 @@ export default function ManagerSpacePage() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-cyan-400">
+      <div className="min-h-screen flex items-center justify-center text-sm font-bold text-[#067A46]">
         Chargement de l&apos;Espace Gestionnaire ESSIVIVI...
       </div>
     );
@@ -520,14 +522,14 @@ export default function ManagerSpacePage() {
     },
     {
       id: "stocks",
-      label: "Stocks Magasin & Véhicules",
+      label: "Stocks Dépôts & Véhicules",
       icon: <Boxes className="w-4 h-4" />,
       badge:
         restockReqs.filter((r) => r.status === "PENDING").length || undefined,
     },
     {
       id: "drivers",
-      label: "Livreurs Lomé",
+      label: "Flotte Grand Lomé",
       icon: <Truck className="w-4 h-4" />,
     },
     {
@@ -540,22 +542,22 @@ export default function ManagerSpacePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <TopBar
-        spaceLabel="Espace Gestionnaire"
+        spaceLabel="Direction & Gestion"
         socketConnected={socketConnected}
         extraRight={
           <button
             type="button"
             onClick={() => void loadAllManagerData()}
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-cyan-400 transition-colors"
+            className="p-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-900 hover:border-[#067A46] transition-colors"
             title="Actualiser les données"
           >
-            <RefreshCw className="w-4 h-4 text-cyan-500" />
+            <RefreshCw className="w-4 h-4 text-[#067A46] dark:text-emerald-400" />
           </button>
         }
       />
 
       {toast ? (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-cyan-200 border border-cyan-500/40 shadow-2xl text-xs font-semibold">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white border border-emerald-500/40 shadow-2xl text-xs font-bold">
           {toast}
         </div>
       ) : null}
@@ -572,8 +574,8 @@ export default function ManagerSpacePage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
                   active
-                    ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white border-transparent shadow-lg shadow-cyan-500/25"
-                    : "bg-white/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-cyan-500/40"
+                    ? "bg-[#067A46] text-white border-[#067A46] shadow-md shadow-emerald-700/15"
+                    : "bg-white dark:bg-[#1A1D21] text-slate-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:border-[#067A46]"
                 }`}
               >
                 {tab.icon}
@@ -592,94 +594,96 @@ export default function ManagerSpacePage() {
         {activeTab === "overview" && dashboard ? (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Chiffre d&apos;affaires total
+                  <span className="text-xs font-semibold text-stone-500 dark:text-zinc-400">
+                    Chiffre d&apos;affaires cumulé
                   </span>
-                  <TrendingUp className="w-4 h-4 text-emerald-500" />
+                  <TrendingUp className="w-4 h-4 text-[#067A46]" />
                 </div>
-                <p className="text-2xl font-black mt-2 text-emerald-600 dark:text-emerald-400">
+                <p className="text-2xl font-black mt-2 text-[#067A46] dark:text-emerald-400">
                   {formatFcfa(dashboard.revenue_total_fcfa)}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-stone-500 mt-1">
                   Aujourd&apos;hui :{" "}
-                  <strong>{formatFcfa(dashboard.revenue_today_fcfa)}</strong>
+                  <strong className="text-slate-900 dark:text-white">
+                    {formatFcfa(dashboard.revenue_today_fcfa)}
+                  </strong>
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-stone-500 dark:text-zinc-400">
                     Commandes en cours
                   </span>
-                  <Clock className="w-4 h-4 text-cyan-500" />
+                  <Clock className="w-4 h-4 text-amber-500" />
                 </div>
-                <p className="text-2xl font-black mt-2 text-cyan-600 dark:text-cyan-300">
+                <p className="text-2xl font-black mt-2 text-slate-900 dark:text-white">
                   {dashboard.active_orders_count}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  En file d&apos;attente :{" "}
+                <p className="text-xs text-stone-500 mt-1">
+                  File d&apos;attente :{" "}
                   <strong>{dashboard.queued_orders_count}</strong>
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-stone-500 dark:text-zinc-400">
                     Livraisons confirmées
                   </span>
-                  <CheckCircle2 className="w-4 h-4 text-sky-500" />
+                  <CheckCircle2 className="w-4 h-4 text-[#067A46]" />
                 </div>
-                <p className="text-2xl font-black mt-2">
+                <p className="text-2xl font-black mt-2 text-slate-900 dark:text-white">
                   {dashboard.delivered_total_count}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-stone-500 mt-1">
                   Livraisons du jour :{" "}
                   <strong>{dashboard.delivered_today_count}</strong>
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Flotte & Alertes actives
+                  <span className="text-xs font-semibold text-stone-500 dark:text-zinc-400">
+                    Flotte &amp; Alertes actives
                   </span>
                   <ShieldAlert className="w-4 h-4 text-amber-500" />
                 </div>
-                <p className="text-2xl font-black mt-2">
+                <p className="text-2xl font-black mt-2 text-slate-900 dark:text-white">
                   {dashboard.online_drivers_count} /{" "}
                   {dashboard.total_drivers_count}{" "}
-                  <span className="text-sm font-semibold text-slate-400">
-                    livreurs en ligne
+                  <span className="text-sm font-semibold text-stone-400">
+                    en ligne
                   </span>
                 </p>
-                <p className="text-xs text-amber-500 font-semibold mt-1">
-                  {dashboard.unresolved_alerts_count} alerte(s) à surveiller
+                <p className="text-xs text-amber-600 dark:text-amber-400 font-bold mt-1">
+                  {dashboard.unresolved_alerts_count} alerte(s) ouverte(s)
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Revenue by Lomé Neighborhood */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
-                <h2 className="text-sm font-bold flex items-center gap-2">
-                  <MapIcon className="w-4 h-4 text-cyan-500" />
-                  Rentabilité par quartier de Lomé
+              {/* Revenue by Grand Lomé Zone */}
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
+                <h2 className="text-sm font-black flex items-center gap-2">
+                  <MapIcon className="w-4 h-4 text-[#067A46]" />
+                  Chiffre d&apos;affaires par zone du Grand Lomé
                 </h2>
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {dashboard.revenue_by_zone.map((zr) => (
                     <div
                       key={zr.zone_name}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 text-xs"
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800 text-xs"
                     >
                       <div>
                         <p className="font-bold">{zr.zone_name}</p>
-                        <p className="text-slate-500">
+                        <p className="text-stone-500">
                           {zr.orders_count} livraison(s)
                         </p>
                       </div>
-                      <span className="font-black text-cyan-600 dark:text-cyan-300">
+                      <span className="font-black text-[#067A46] dark:text-emerald-400">
                         {formatFcfa(zr.revenue_fcfa)}
                       </span>
                     </div>
@@ -687,33 +691,37 @@ export default function ManagerSpacePage() {
                 </div>
               </div>
 
-              {/* Top Beverage Products */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
-                <h2 className="text-sm font-bold flex items-center gap-2">
+              {/* Top Beverage Products with Real Photos */}
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
+                <h2 className="text-sm font-black flex items-center gap-2">
                   <Award className="w-4 h-4 text-amber-500" />
-                  Boissons les plus demandées
+                  Boissons les plus commandées
                 </h2>
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {dashboard.top_products.map((tp) => (
                     <div
                       key={tp.product_name}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 text-xs"
+                      className="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800 text-xs"
                     >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-3 h-3 rounded-full shrink-0"
-                          style={{ backgroundColor: tp.color_hex }}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img
+                          src={
+                            tp.image_url ||
+                            "/images/products/flag-speciale.jpg"
+                          }
+                          alt={tp.product_name}
+                          className="w-10 h-10 rounded-lg object-cover shrink-0"
                         />
-                        <div>
-                          <p className="font-bold line-clamp-1">
+                        <div className="min-w-0">
+                          <p className="font-bold truncate">
                             {tp.product_name}
                           </p>
-                          <p className="text-slate-500">
-                            {tp.units_sold} packs/casiers vendus
+                          <p className="text-stone-500">
+                            {tp.units_sold} casiers / packs vendus
                           </p>
                         </div>
                       </div>
-                      <span className="font-bold whitespace-nowrap">
+                      <span className="font-black whitespace-nowrap">
                         {formatFcfa(tp.revenue_fcfa)}
                       </span>
                     </div>
@@ -722,35 +730,35 @@ export default function ManagerSpacePage() {
               </div>
 
               {/* Active Alerts Quick Panel */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
-                <h2 className="text-sm font-bold flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-rose-500" />
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
+                <h2 className="text-sm font-black flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
                   Alertes opérationnelles en direct
                 </h2>
                 {alerts.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-6 text-center">
-                    Aucune alerte non résolue. Tout roule à Lomé !
+                  <p className="text-xs text-stone-500 py-6 text-center">
+                    Aucune alerte en attente. Exploitation nominale sur Lomé.
                   </p>
                 ) : (
                   <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
                     {alerts.map((al) => (
                       <div
                         key={al.id}
-                        className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-1.5 text-xs"
+                        className="p-3 rounded-xl border border-amber-500/35 bg-amber-50/70 dark:bg-amber-950/20 space-y-1.5 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-amber-600 dark:text-amber-300">
+                          <span className="font-bold text-amber-800 dark:text-amber-300">
                             {al.title}
                           </span>
                           <button
                             type="button"
                             onClick={() => void handleResolveAlert(al.id)}
-                            className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-500 font-bold hover:bg-emerald-500/30"
+                            className="px-2.5 py-0.5 rounded-lg bg-[#067A46] text-white font-bold"
                           >
                             Résoudre
                           </button>
                         </div>
-                        <p className="text-slate-600 dark:text-slate-300 text-[11px]">
+                        <p className="text-slate-600 dark:text-zinc-300 text-[11px]">
                           {al.message}
                         </p>
                       </div>
@@ -762,40 +770,41 @@ export default function ManagerSpacePage() {
           </div>
         ) : null}
 
-        {/* TAB 2: LIVE SURVEILLANCE (2D LEAFLET + 3D CITY OF LOME + AUDIT LOG) */}
+        {/* TAB 2: LIVE SURVEILLANCE (2D OSRM GRAND LOME + 3D CITY + AUDIT LOG) */}
         {activeTab === "surveillance" ? (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-black">
-                  Centre de Surveillance Temps Réel — Lomé
+                  Supervision Géospatiale Temps Réel — Grand Lomé &amp; Environs
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Suivez en direct les livreurs, commandes en route, zones commerciales et alertes.
+                <p className="text-xs text-stone-500 dark:text-zinc-400">
+                  Positions GPS en direct, itinéraires routiers OSRM, 12 zones
+                  DAGL et 3 dépôts ESSIVIVI.
                 </p>
               </div>
-              <div className="inline-flex rounded-xl p-1 bg-slate-200/80 dark:bg-slate-900 border border-slate-300 dark:border-slate-800">
+              <div className="inline-flex rounded-xl p-1 bg-stone-200/80 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setMapMode("2D")}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     mapMode === "2D"
-                      ? "bg-cyan-500 text-white shadow"
-                      : "text-slate-600 dark:text-slate-300"
+                      ? "bg-[#067A46] text-white shadow-sm"
+                      : "text-slate-600 dark:text-zinc-300"
                   }`}
                 >
-                  Carte Live 2D (OSM)
+                  Carte Routière 2D (OSM)
                 </button>
                 <button
                   type="button"
                   onClick={() => setMapMode("3D")}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     mapMode === "3D"
-                      ? "bg-cyan-500 text-white shadow"
-                      : "text-slate-600 dark:text-slate-300"
+                      ? "bg-[#067A46] text-white shadow-sm"
+                      : "text-slate-600 dark:text-zinc-300"
                   }`}
                 >
-                  Ville de Lomé 3D (WebGL)
+                  Grand Lomé 3D (WebGL)
                 </button>
               </div>
             </div>
@@ -803,6 +812,7 @@ export default function ManagerSpacePage() {
             {mapMode === "2D" ? (
               <LomeLiveMap
                 heightClass="h-[480px]"
+                zoom={12}
                 zones={zones}
                 warehouses={warehouses}
                 drivers={mapDrivers}
@@ -819,33 +829,35 @@ export default function ManagerSpacePage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Alerts List */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
-                <h3 className="text-sm font-bold flex items-center gap-2">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
+                <h3 className="text-sm font-black flex items-center gap-2">
                   <ShieldAlert className="w-4 h-4 text-amber-500" />
                   Alertes actives ({alerts.length})
                 </h3>
                 <div className="space-y-2 max-h-72 overflow-y-auto">
                   {alerts.length === 0 ? (
-                    <p className="text-xs text-slate-500">Aucune anomalie détectée.</p>
+                    <p className="text-xs text-stone-500">
+                      Aucune anomalie détectée.
+                    </p>
                   ) : (
                     alerts.map((a) => (
                       <div
                         key={a.id}
-                        className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3 text-xs"
+                        className="p-3 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 flex items-start justify-between gap-3 text-xs"
                       >
                         <div>
-                          <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 mr-2">
+                          <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 mr-2">
                             {a.alert_type}
                           </span>
                           <span className="font-bold">{a.title}</span>
-                          <p className="text-slate-500 mt-1">{a.message}</p>
+                          <p className="text-stone-500 mt-1">{a.message}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => void handleResolveAlert(a.id)}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold shrink-0"
+                          className="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-[#067A46] dark:text-emerald-300 font-bold shrink-0"
                         >
-                           Acquitter
+                          Acquitter
                         </button>
                       </div>
                     ))
@@ -854,26 +866,26 @@ export default function ManagerSpacePage() {
               </div>
 
               {/* Immutable Audit Log */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
-                <h3 className="text-sm font-bold flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-cyan-500" />
-                  Journal d&apos;activité & Audit de sécurité
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
+                <h3 className="text-sm font-black flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-[#067A46]" />
+                  Journal d&apos;activité &amp; Audit de sécurité
                 </h3>
                 <div className="space-y-2 max-h-72 overflow-y-auto text-xs">
                   {auditLogs.map((lg) => (
                     <div
                       key={lg.id}
-                      className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800 flex items-center justify-between gap-2"
                     >
                       <div>
-                        <span className="font-mono font-bold text-cyan-600 dark:text-cyan-300">
+                        <span className="font-mono font-bold text-[#067A46] dark:text-emerald-400">
                           {lg.action}
                         </span>
-                        <span className="text-slate-400 ml-2">
+                        <span className="text-stone-400 ml-2">
                           ({lg.actor_role || "SYSTEM"} • {lg.entity_type})
                         </span>
                       </div>
-                      <span className="text-[11px] text-slate-500 whitespace-nowrap">
+                      <span className="text-[11px] text-stone-500 whitespace-nowrap">
                         {new Date(lg.created_at).toLocaleTimeString("fr-FR")}
                       </span>
                     </div>
@@ -887,25 +899,25 @@ export default function ManagerSpacePage() {
         {/* TAB 3: ORDERS MANAGEMENT & CONFIGURABLE ASSIGNMENT ALGORITHM */}
         {activeTab === "orders" ? (
           <div className="space-y-6">
-            {/* Configurable Assignment Scoring Panel */}
             {algoConfig ? (
               <form
                 onSubmit={handleSaveAlgoConfig}
-                className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-cyan-500/30 space-y-4"
+                className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-[#067A46]/30 shadow-commercial space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-sm font-black flex items-center gap-2">
-                      <Settings2 className="w-4 h-4 text-cyan-500" />
+                      <Settings2 className="w-4 h-4 text-[#067A46]" />
                       Paramétrage du Score de l&apos;Algorithme d&apos;Attribution
+                      PostGIS
                     </h2>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5">
                       {algoFormula}
                     </p>
                   </div>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black transition-colors"
+                    className="px-4 py-2 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white text-xs font-black transition-colors"
                   >
                     Enregistrer les pondérations
                   </button>
@@ -913,7 +925,7 @@ export default function ManagerSpacePage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
                   <label className="space-y-1">
-                    <span className="text-slate-500 font-semibold">
+                    <span className="text-stone-500 font-semibold">
                       Poids Distance
                     </span>
                     <input
@@ -928,11 +940,11 @@ export default function ManagerSpacePage() {
                           weight_distance: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800"
+                      className="w-full px-3 py-1.5 rounded-lg bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-slate-500 font-semibold">
+                    <span className="text-stone-500 font-semibold">
                       Poids Stock
                     </span>
                     <input
@@ -947,11 +959,11 @@ export default function ManagerSpacePage() {
                           weight_stock: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800"
+                      className="w-full px-3 py-1.5 rounded-lg bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-slate-500 font-semibold">
+                    <span className="text-stone-500 font-semibold">
                       Poids Charge
                     </span>
                     <input
@@ -966,11 +978,11 @@ export default function ManagerSpacePage() {
                           weight_load: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800"
+                      className="w-full px-3 py-1.5 rounded-lg bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-slate-500 font-semibold">
+                    <span className="text-stone-500 font-semibold">
                       Poids Note ★
                     </span>
                     <input
@@ -985,11 +997,11 @@ export default function ManagerSpacePage() {
                           weight_rating: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800"
+                      className="w-full px-3 py-1.5 rounded-lg bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-slate-500 font-semibold">
+                    <span className="text-stone-500 font-semibold">
                       Détour max (km)
                     </span>
                     <input
@@ -1004,11 +1016,11 @@ export default function ManagerSpacePage() {
                           max_detour_km: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800"
+                      className="w-full px-3 py-1.5 rounded-lg bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-slate-500 font-semibold">
+                    <span className="text-stone-500 font-semibold">
                       Timeout offre (s)
                     </span>
                     <input
@@ -1022,7 +1034,7 @@ export default function ManagerSpacePage() {
                           offer_timeout_seconds: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800"
+                      className="w-full px-3 py-1.5 rounded-lg bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
                     />
                   </label>
                 </div>
@@ -1046,8 +1058,8 @@ export default function ManagerSpacePage() {
                   onClick={() => setOrderFilter(st)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
                     orderFilter === st
-                      ? "bg-cyan-500 text-slate-950 border-cyan-400"
-                      : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      ? "bg-[#067A46] text-white border-[#067A46]"
+                      : "bg-white dark:bg-[#1A1D21] border-stone-200 dark:border-zinc-800"
                   }`}
                 >
                   {st === "ALL" ? `Toutes (${orders.length})` : st}
@@ -1060,54 +1072,71 @@ export default function ManagerSpacePage() {
               {filteredOrders.map((o) => (
                 <div
                   key={o.id}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
+                  className="p-4 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-black text-sm text-cyan-600 dark:text-cyan-300">
+                      <span className="font-black text-sm text-[#067A46] dark:text-emerald-400">
                         {o.order_number}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+                      <span className="px-2.5 py-0.5 rounded-full font-bold bg-emerald-600/10 text-[#067A46] dark:text-emerald-300 border border-emerald-600/20">
                         {o.status}
                       </span>
                       {o.requires_restock ? (
-                        <span className="px-2 py-0.5 rounded-full font-bold bg-purple-500/20 text-purple-300">
+                        <span className="px-2 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
                           Passage Dépôt Requis
                         </span>
                       ) : null}
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">
+                      <span className="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 font-semibold">
                         {o.payment_method} • {o.payment_status}
                       </span>
                     </div>
-                    <p className="text-slate-600 dark:text-slate-300">
-                      Client : <strong>{o.client_name}</strong> ({o.client_phone}) •{" "}
-                      {o.delivery_address} ({o.zone_name || "Lomé"})
+                    <p className="text-slate-600 dark:text-zinc-300">
+                      Client : <strong>{o.client_name}</strong> ({o.client_phone}
+                      ) • 📍 {o.delivery_address} ({o.zone_name || "Grand Lomé"})
                     </p>
-                    <p className="text-slate-500">
-                      Articles :{" "}
-                      {o.items
-                        .map((i) => `${i.quantity}× ${i.product_name}`)
-                        .join(", ")}
-                    </p>
-                    <p className="text-[11px] text-slate-400">
+                    <div className="flex flex-wrap gap-2">
+                      {o.items.map((i) => (
+                        <div
+                          key={i.id}
+                          className="inline-flex items-center gap-1.5 pr-2 rounded-lg bg-stone-50 dark:bg-zinc-900 border border-stone-200/70 dark:border-zinc-800 overflow-hidden"
+                        >
+                          <img
+                            src={
+                              i.image_url ||
+                              "/images/products/flag-speciale.jpg"
+                            }
+                            alt={i.product_name}
+                            className="w-7 h-7 object-cover"
+                          />
+                          <span className="font-semibold">
+                            {i.quantity}× {i.product_name}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-stone-500">
                       Livreur :{" "}
                       <strong>
-                        {o.driver ? `${o.driver.full_name} (${o.driver.vehicle_plate})` : "Non attribué"}
+                        {o.driver
+                          ? `${o.driver.full_name} (${o.driver.vehicle_plate})`
+                          : "Non attribué"}
                       </strong>{" "}
                       {o.assignment_score
                         ? `• Score algo : ${o.assignment_score}/100`
                         : ""}{" "}
-                      • Code preuve : <strong>{o.confirmation_code}</strong>
+                      • Code remise : <strong>{o.confirmation_code}</strong>
                     </p>
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
                     <div className="text-right mr-2">
-                      <p className="text-base font-black text-emerald-500">
+                      <p className="text-base font-black text-[#067A46] dark:text-emerald-400">
                         {formatFcfa(o.total_fcfa)}
                       </p>
-                      <p className="text-[11px] text-slate-400">
-                        ETA ~{o.estimated_eta_minutes} min ({o.distance_km.toFixed(1)} km)
+                      <p className="text-[11px] text-stone-500">
+                        ETA ~{o.estimated_eta_minutes} min (
+                        {o.distance_km.toFixed(1)} km)
                       </p>
                     </div>
 
@@ -1116,7 +1145,7 @@ export default function ManagerSpacePage() {
                         <button
                           type="button"
                           onClick={() => void handleAutoAssignOrder(o.id)}
-                          className="px-3 py-2 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-bold hover:bg-cyan-500/25"
+                          className="px-3 py-2 rounded-xl bg-emerald-600/10 text-[#067A46] dark:text-emerald-300 border border-emerald-600/25 font-bold hover:bg-emerald-600/20"
                         >
                           Auto-attribuer
                         </button>
@@ -1128,9 +1157,9 @@ export default function ManagerSpacePage() {
                               [o.id]: e.target.value,
                             })
                           }
-                          className="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800"
+                          className="px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
                         >
-                          <option value="">Forcer livreur...</option>
+                          <option value="">Assigner livreur...</option>
                           {drivers.map((d) => (
                             <option key={d.id} value={d.id}>
                               {d.full_name} ({d.status})
@@ -1140,9 +1169,9 @@ export default function ManagerSpacePage() {
                         <button
                           type="button"
                           onClick={() => void handleManualAssignOrder(o.id)}
-                          className="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-black hover:bg-amber-400"
+                          className="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-black hover:bg-amber-600"
                         >
-                          Forcer
+                          Assigner
                         </button>
                       </div>
                     ) : null}
@@ -1153,34 +1182,36 @@ export default function ManagerSpacePage() {
           </div>
         ) : null}
 
-        {/* TAB 4: WAREHOUSE & VEHICLE STOCKS */}
+        {/* TAB 4: WAREHOUSE & VEHICLE STOCKS WITH REAL PRODUCT PHOTOS */}
         {activeTab === "stocks" && stocksData ? (
           <div className="space-y-6">
             {/* Pending Driver Restock Requests */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
               <h2 className="text-sm font-black">
-                Demandes de retour magasin des livreurs ({restockReqs.length})
+                Demandes de réapprovisionnement des livreurs (
+                {restockReqs.length})
               </h2>
               {restockReqs.length === 0 ? (
-                <p className="text-xs text-slate-500">
-                  Aucune demande de réapprovisionnement en cours.
+                <p className="text-xs text-stone-500">
+                  Aucune demande de réapprovisionnement en attente.
                 </p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {restockReqs.map((rq) => (
                     <div
                       key={rq.id}
-                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-xs space-y-2"
+                      className="p-3.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-xs space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-bold">
-                          {rq.driver_name} ({rq.vehicle_plate}) → {rq.warehouse_name}
+                          {rq.driver_name} ({rq.vehicle_plate}) →{" "}
+                          {rq.warehouse_name}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-400">
+                        <span className="px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300">
                           {rq.status}
                         </span>
                       </div>
-                      <p className="text-slate-500">
+                      <p className="text-stone-500">
                         Articles :{" "}
                         {rq.requested_items
                           .map((i) => `${i.quantity}× ${i.product_name}`)
@@ -1193,16 +1224,16 @@ export default function ManagerSpacePage() {
                             onClick={() =>
                               void handleResolveRestock(rq.id, "COMPLETED")
                             }
-                            className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black"
+                            className="px-3 py-1.5 rounded-lg bg-[#067A46] text-white font-black"
                           >
-                            Valider & Charger véhicule
+                            Valider &amp; Charger véhicule
                           </button>
                           <button
                             type="button"
                             onClick={() =>
                               void handleResolveRestock(rq.id, "REJECTED")
                             }
-                            className="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-400 font-bold"
+                            className="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 font-bold"
                           >
                             Refuser
                           </button>
@@ -1215,47 +1246,56 @@ export default function ManagerSpacePage() {
             </div>
 
             {/* Warehouse Inventory */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
               <h2 className="text-sm font-black">
-                Stocks Magasins / Dépôts ESSIVIVI Lomé
+                Stocks Dépôts ESSIVIVI (Tokoin • Agoè-Assiyéyé • Baguida)
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                 {stocksData.warehouse_stocks.map((ws) => (
                   <div
                     key={ws.id}
-                    className={`p-3.5 rounded-xl border flex items-center justify-between gap-2 ${
+                    className={`p-3 rounded-xl border flex items-center justify-between gap-2.5 ${
                       ws.is_low_stock
-                        ? "border-rose-500/50 bg-rose-500/5"
-                        : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50"
+                        ? "border-rose-500/50 bg-rose-50/50 dark:bg-rose-950/20"
+                        : "border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-900"
                     }`}
                   >
-                    <div>
-                      <p className="font-bold">{ws.product_name}</p>
-                      <p className="text-[11px] text-slate-500">
-                        {ws.warehouse_name}
-                      </p>
-                      <p className="mt-1">
-                        Dispo :{" "}
-                        <strong
-                          className={
-                            ws.is_low_stock
-                              ? "text-rose-500 font-black"
-                              : "text-emerald-500 font-black"
-                          }
-                        >
-                          {ws.available_quantity}
-                        </strong>{" "}
-                        <span className="text-slate-400">
-                          (seuil {ws.low_stock_threshold})
-                        </span>
-                      </p>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img
+                        src={
+                          ws.image_url || "/images/products/flag-speciale.jpg"
+                        }
+                        alt={ws.product_name}
+                        className="w-11 h-11 rounded-lg object-cover shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-bold truncate">{ws.product_name}</p>
+                        <p className="text-[10px] text-stone-500 truncate">
+                          {ws.warehouse_name}
+                        </p>
+                        <p className="mt-0.5">
+                          Dispo :{" "}
+                          <strong
+                            className={
+                              ws.is_low_stock
+                                ? "text-rose-600 font-black"
+                                : "text-[#067A46] dark:text-emerald-400 font-black"
+                            }
+                          >
+                            {ws.available_quantity}
+                          </strong>{" "}
+                          <span className="text-stone-400">
+                            (seuil {ws.low_stock_threshold})
+                          </span>
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => void handleReplenishWarehouse(ws)}
-                      className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-bold hover:bg-cyan-500/25 shrink-0"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#067A46]/10 text-[#067A46] dark:text-emerald-300 border border-[#067A46]/25 font-bold hover:bg-[#067A46]/20 shrink-0"
                     >
-                      +30 Réappro
+                      +30
                     </button>
                   </div>
                 ))}
@@ -1263,7 +1303,7 @@ export default function ManagerSpacePage() {
             </div>
 
             {/* Embedded Vehicle Stocks per Driver */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-4">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-4">
               <h2 className="text-sm font-black">
                 Stock embarqué en temps réel dans les véhicules des livreurs
               </h2>
@@ -1271,28 +1311,39 @@ export default function ManagerSpacePage() {
                 {stocksData.driver_stocks.map((ds) => (
                   <div
                     key={ds.driver_id}
-                    className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs"
+                    className="p-4 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 space-y-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-black text-sm">{ds.driver_name}</p>
-                        <p className="text-slate-500">
+                        <p className="text-stone-500">
                           {ds.vehicle_type} • {ds.vehicle_plate} • {ds.status}
                         </p>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-400 font-bold">
-                        {ds.total_units_loaded} / {ds.max_capacity_crates} casiers
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-600/10 text-[#067A46] dark:text-emerald-300 font-bold">
+                        {ds.total_units_loaded} / {ds.max_capacity_crates}{" "}
+                        casiers
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
                       {ds.items.map((it) => (
                         <div
                           key={it.product_id}
-                          className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-1"
+                          className="p-2 rounded-lg bg-white dark:bg-[#1A1D21] border border-stone-200/70 dark:border-zinc-800 flex items-center justify-between gap-1.5"
                         >
-                          <span className="truncate font-medium">
-                            {it.product_name.split("(")[0]}
-                          </span>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <img
+                              src={
+                                it.image_url ||
+                                "/images/products/flag-speciale.jpg"
+                              }
+                              alt={it.product_name}
+                              className="w-7 h-7 rounded object-cover shrink-0"
+                            />
+                            <span className="truncate font-semibold">
+                              {it.product_name.split("(")[0]}
+                            </span>
+                          </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <strong>{it.available_quantity}</strong>
                             <button
@@ -1304,7 +1355,7 @@ export default function ManagerSpacePage() {
                                   it.product_name
                                 )
                               }
-                              className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-bold text-[10px]"
+                              className="px-1.5 py-0.5 rounded bg-emerald-600/15 text-[#067A46] dark:text-emerald-300 font-bold text-[10px]"
                               title="Charger +5 depuis le dépôt central"
                             >
                               +5
@@ -1319,7 +1370,7 @@ export default function ManagerSpacePage() {
             </div>
 
             {/* Stock Movements Ledger */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
               <h2 className="text-sm font-black">
                 Historique des mouvements de stock
               </h2>
@@ -1327,19 +1378,19 @@ export default function ManagerSpacePage() {
                 {movements.map((m) => (
                   <div
                     key={String(m.id)}
-                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between gap-2"
+                    className="p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800 flex items-center justify-between gap-2"
                   >
                     <div>
                       <span className="font-bold">{String(m.product_name)}</span>{" "}
-                      <span className="text-slate-400">
+                      <span className="text-stone-400">
                         ({String(m.movement_type)}) — {String(m.reason)}
                       </span>
                     </div>
                     <span
                       className={`font-black ${
                         Number(m.quantity_delta) >= 0
-                          ? "text-emerald-500"
-                          : "text-rose-500"
+                          ? "text-[#067A46] dark:text-emerald-400"
+                          : "text-rose-600"
                       }`}
                     >
                       {Number(m.quantity_delta) > 0
@@ -1357,7 +1408,8 @@ export default function ManagerSpacePage() {
         {activeTab === "drivers" ? (
           <div className="space-y-6">
             <LomeLiveMap
-              heightClass="h-[360px]"
+              heightClass="h-[380px]"
+              zoom={12}
               zones={zones}
               warehouses={warehouses}
               drivers={mapDrivers}
@@ -1368,44 +1420,45 @@ export default function ManagerSpacePage() {
               {drivers.map((d) => (
                 <div
                   key={d.id}
-                  className="p-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 space-y-3 text-xs"
+                  className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3 text-xs"
                 >
                   <div className="flex items-start justify-between">
                     <div>
                       <h3 className="text-sm font-black">{d.full_name}</h3>
-                      <p className="text-slate-500">
+                      <p className="text-stone-500">
                         {d.phone} • {d.vehicle_type} ({d.vehicle_plate})
                       </p>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full font-bold bg-cyan-500/15 text-cyan-400">
+                    <span className="px-2.5 py-1 rounded-full font-bold bg-emerald-600/10 text-[#067A46] dark:text-emerald-300">
                       {d.status}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 text-center">
+                  <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 text-center">
                     <div>
-                      <p className="text-slate-400 text-[10px]">Livraisons</p>
+                      <p className="text-stone-400 text-[10px]">Livraisons</p>
                       <p className="font-black text-sm">{d.total_deliveries}</p>
                     </div>
                     <div>
-                      <p className="text-slate-400 text-[10px]">Note client</p>
-                      <p className="font-black text-sm text-amber-400">
+                      <p className="text-stone-400 text-[10px]">Note client</p>
+                      <p className="font-black text-sm text-amber-500">
                         ★ {d.rating_avg.toFixed(1)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-slate-400 text-[10px]">En cours</p>
+                      <p className="text-stone-400 text-[10px]">En cours</p>
                       <p className="font-black text-sm">
                         {d.active_orders_count}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] text-stone-500">
                     <span>
-                      GPS : {d.current_lat.toFixed(4)}, {d.current_lng.toFixed(4)}
+                      GPS : {d.current_lat.toFixed(4)}°N,{" "}
+                      {d.current_lng.toFixed(4)}°E
                     </span>
-                    <span className="font-bold text-emerald-500">
+                    <span className="font-bold text-[#067A46] dark:text-emerald-400">
                       Gains : {formatFcfa(d.total_earnings_fcfa)}
                     </span>
                   </div>
@@ -1415,50 +1468,66 @@ export default function ManagerSpacePage() {
           </div>
         ) : null}
 
-        {/* TAB 6: CLIENT ANALYTICS (FAVORITE CLIENT, REGULAR, FREQUENT, FAVORITE PRODUCTS) */}
+        {/* TAB 6: CLIENT ANALYTICS */}
         {activeTab === "clients" && clientReport ? (
           <div className="space-y-6">
-            {/* VIP Favorite Client Spotlight */}
             {clientReport.favorite_client ? (
-              <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-500/20 via-cyan-500/15 to-blue-600/20 border border-amber-400/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="p-6 rounded-3xl bg-gradient-to-r from-[#067A46] to-[#045230] text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-commercial-lg">
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">
                     <Crown className="w-3.5 h-3.5" />
-                    CLIENT FAVORI #1 À LOMÉ
+                    CLIENT FAVORI #1 DU GRAND LOMÉ
                   </div>
                   <h2 className="text-xl font-black">
                     {clientReport.favorite_client.business_name ||
                       clientReport.favorite_client.full_name}
                   </h2>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                  <p className="text-xs text-emerald-100">
                     Responsable : {clientReport.favorite_client.full_name} •{" "}
-                    {clientReport.favorite_client.phone} • Quartier{" "}
+                    {clientReport.favorite_client.phone} • Zone{" "}
                     <strong>{clientReport.favorite_client.zone_name}</strong>
                   </p>
-                  <p className="text-xs text-slate-500">
-                    Boissons préférées :{" "}
-                    {clientReport.favorite_client.favorite_products
-                      .map((fp) => `${fp.product_name} (${fp.total_units})`)
-                      .join(" • ")}
-                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {clientReport.favorite_client.favorite_products.map(
+                      (fp) => (
+                        <span
+                          key={fp.product_id}
+                          className="inline-flex items-center gap-1.5 pr-2.5 rounded-lg bg-white/15 text-xs font-bold overflow-hidden"
+                        >
+                          {fp.image_url ? (
+                            <img
+                              src={fp.image_url}
+                              alt={fp.product_name}
+                              className="w-7 h-7 object-cover"
+                            />
+                          ) : null}
+                          <span>
+                            {fp.product_name} ({fp.total_units})
+                          </span>
+                        </span>
+                      )
+                    )}
+                  </div>
                 </div>
-                <div className="flex gap-4 shrink-0">
-                  <div className="p-3.5 rounded-xl bg-slate-950/60 text-center">
-                    <p className="text-[11px] text-slate-400">Régularité</p>
-                    <p className="text-lg font-black text-amber-400">
+                <div className="flex gap-3 shrink-0">
+                  <div className="p-3.5 rounded-2xl bg-black/25 text-center">
+                    <p className="text-[11px] text-emerald-100">Régularité</p>
+                    <p className="text-lg font-black text-amber-300">
                       {clientReport.favorite_client.regularity_score}%
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-950/60 text-center">
-                    <p className="text-[11px] text-slate-400">Commandes</p>
-                    <p className="text-lg font-black text-cyan-300">
+                  <div className="p-3.5 rounded-2xl bg-black/25 text-center">
+                    <p className="text-[11px] text-emerald-100">Commandes</p>
+                    <p className="text-lg font-black text-white">
                       {clientReport.favorite_client.total_orders}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-950/60 text-center">
-                    <p className="text-[11px] text-slate-400">Volume d&apos;achats</p>
-                    <p className="text-lg font-black text-emerald-400">
-                      {formatFcfa(clientReport.favorite_client.total_spent_fcfa)}
+                  <div className="p-3.5 rounded-2xl bg-black/25 text-center">
+                    <p className="text-[11px] text-emerald-100">Volume</p>
+                    <p className="text-lg font-black text-amber-300">
+                      {formatFcfa(
+                        clientReport.favorite_client.total_spent_fcfa
+                      )}
                     </p>
                   </div>
                 </div>
@@ -1466,8 +1535,7 @@ export default function ManagerSpacePage() {
             ) : null}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Most Regular Clients */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
                 <h3 className="text-sm font-black">
                   Clients les plus réguliers (Indice de fidélité)
                 </h3>
@@ -1475,20 +1543,20 @@ export default function ManagerSpacePage() {
                   {clientReport.most_regular_clients.map((c, idx) => (
                     <div
                       key={c.user_id}
-                      className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between"
+                      className="p-3 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800 flex items-center justify-between"
                     >
                       <div>
-                        <span className="font-black text-cyan-500 mr-2">
+                        <span className="font-black text-[#067A46] mr-2">
                           #{idx + 1}
                         </span>
                         <span className="font-bold">
                           {c.business_name || c.full_name}
                         </span>
-                        <span className="text-slate-400 ml-2">
-                          ({c.zone_name || "Lomé"})
+                        <span className="text-stone-400 ml-2">
+                          ({c.zone_name || "Grand Lomé"})
                         </span>
                       </div>
-                      <span className="font-black text-amber-500">
+                      <span className="font-black text-amber-600">
                         {c.regularity_score}% régulier
                       </span>
                     </div>
@@ -1496,8 +1564,7 @@ export default function ManagerSpacePage() {
                 </div>
               </div>
 
-              {/* Most Frequent Clients */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
                 <h3 className="text-sm font-black">
                   Clients les plus fréquents (Nombre de commandes)
                 </h3>
@@ -1505,10 +1572,10 @@ export default function ManagerSpacePage() {
                   {clientReport.most_frequent_clients.map((c, idx) => (
                     <div
                       key={c.user_id}
-                      className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between"
+                      className="p-3 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800 flex items-center justify-between"
                     >
                       <div>
-                        <span className="font-black text-emerald-500 mr-2">
+                        <span className="font-black text-[#067A46] mr-2">
                           #{idx + 1}
                         </span>
                         <span className="font-bold">
@@ -1524,44 +1591,59 @@ export default function ManagerSpacePage() {
               </div>
             </div>
 
-            {/* Full Ordering Clients Directory & Favorite Products */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-950/60 space-y-3">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3">
               <h3 className="text-sm font-black">
-                Historique détaillé & produits préférés par client ayant commandé
+                Historique détaillé &amp; boissons préférées par client
               </h3>
               <div className="space-y-3">
                 {clientReport.clients_who_ordered.map((c) => (
                   <div
                     key={c.user_id}
-                    className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-xs space-y-2"
+                    className="p-4 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-xs space-y-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="font-black text-sm">
                           {c.business_name || c.full_name}
                         </span>{" "}
-                        <span className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 font-bold ml-1">
+                        <span className="px-2 py-0.5 rounded bg-emerald-600/10 text-[#067A46] dark:text-emerald-300 font-bold ml-1">
                           {c.client_type}
                         </span>
-                        <p className="text-slate-500">
+                        <p className="text-stone-500">
                           {c.default_address} • {c.phone}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-black text-emerald-500">
+                        <p className="font-black text-[#067A46] dark:text-emerald-400">
                           {formatFcfa(c.total_spent_fcfa)}
                         </p>
-                        <p className="text-slate-400">
+                        <p className="text-stone-400">
                           {c.total_orders} commande(s) • {c.loyalty_points} pts
                         </p>
                       </div>
                     </div>
-                    <p className="text-slate-600 dark:text-slate-300">
-                      <strong>Produits préférés :</strong>{" "}
-                      {c.favorite_products
-                        .map((p) => `${p.product_name} (${p.total_units})`)
-                        .join(", ") || "—"}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="text-stone-600 dark:text-zinc-300">
+                        Boissons préférées :
+                      </strong>
+                      {c.favorite_products.map((p) => (
+                        <span
+                          key={p.product_id}
+                          className="inline-flex items-center gap-1.5 pr-2.5 rounded-lg bg-white dark:bg-[#1A1D21] border border-stone-200/80 dark:border-zinc-800 overflow-hidden font-semibold"
+                        >
+                          {p.image_url ? (
+                            <img
+                              src={p.image_url}
+                              alt={p.product_name}
+                              className="w-6 h-6 object-cover"
+                            />
+                          ) : null}
+                          <span>
+                            {p.product_name} ({p.total_units})
+                          </span>
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>

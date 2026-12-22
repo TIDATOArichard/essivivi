@@ -1,11 +1,11 @@
 {
-  "name": "ESSIVIVI – La livraison de boissons à Lomé",
+  "name": "ESSIVIVI – La livraison de boissons à Lomé & Grand Lomé",
   "short_name": "ESSIVIVI",
-  "description": "Plateforme temps réel de livraison de boissons fraîches à Lomé (Togo) : Client, Livreur et Gestionnaire.",
+  "description": "Plateforme temps réel de livraison de boissons fraîches à Lomé et environs (Togo) : Client, Livreur et Gestionnaire.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#04131d",
-  "theme_color": "#06b6d4",
+  "background_color": "#FAF9F5",
+  "theme_color": "#067A46",
   "orientation": "portrait-primary",
   "icons": [
     {

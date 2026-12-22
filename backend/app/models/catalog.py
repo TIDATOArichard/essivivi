@@ -1,4 +1,4 @@
-"""Beverage catalog, warehouse stocks, embedded driver stocks, and movements."""
+﻿"""Beverage catalog, warehouse stocks, embedded driver stocks, and movements."""
 
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -65,6 +65,11 @@ class Product(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     model_3d_path: Mapped[str] = mapped_column(
         String(255),
         default="/models/essivivi_bottle.glb",
+        nullable=False,
+    )
+    image_url: Mapped[str] = mapped_column(
+        String(255),
+        default="/images/products/flag-speciale.jpg",
         nullable=False,
     )
     low_stock_threshold: Mapped[int] = mapped_column(Integer, default=20, nullable=False)

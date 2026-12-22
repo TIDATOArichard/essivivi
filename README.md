@@ -22,11 +22,11 @@ docker compose up --build
 Au premier lancement, le service `backend` exécute automatiquement (`entrypoint.py`) :
 1. L'attente active de **PostgreSQL 16 + PostGIS 3.4** et **Redis 7** ;
 2. Les migrations **Alembic** (`alembic upgrade head` — création de l'extension `postgis`, des **19 tables** et des index spatiaux `GiST`) ;
-3. Le chargement automatique des **données de démonstration de Lomé** :
-   - **8 quartiers de Lomé** avec leurs polygones GPS : *Tokoin, Bè, Nyékonakpoè, Kodjoviakopé, Hedzranawoé, Adidogomé, Agoè-Nyivé, Baguida* ;
-   - **2 dépôts ESSIVIVI** (*Dépôt Central Tokoin Séminaire* et *Dépôt Relais Agoè Assiyéyé*) ;
-   - **14 boissons emblématiques** (*Flag Spéciale, Beaufort Lager, Pils Togo, Castel, Awooyo, Djama Pilsner, Youki Cocktail, Youki Pomelo, Coca-Cola, Fanta, Vitalo, Eau Voltic, Eau Possotomé, XXL Energy*) associées aux modèles 3D `.glb` ;
-   - **Stocks magasin & stocks embarqués** dans les véhicules des livreurs, comptes de démonstration et historique de livraisons.
+3. Le chargement automatique des **données réalistes du Grand Lomé & environs (Togo)** :
+   - **12 zones couvrant les 13 communes du District Autonome du Grand Lomé (Golfe 1–7 & Agoè-Nyivé 1–6) et environs** avec polygones GPS vérifiés : *Tokoin, Bè & Akodésséwa, Centre-Ville & Assivito, Nyékonakpoè, Kodjoviakopé, Hedzranawoé & Kégué, Djidjolé & Agbalépédogan, Adidogomé & Sagbado, Agoè-Nyivé, Légbassito & Vakpossito, Zanguéra, Baguida / Avépozo / Kpogan* ;
+   - **3 dépôts ESSIVIVI** (*Dépôt Central Tokoin & Zone Industrielle*, *Dépôt Nord Agoè-Assiyéyé RN1*, *Dépôt Littoral Est Port & Baguida RN2*) ;
+   - **14 boissons authentiques du Togo** (*Flag Spéciale 65cl, Beaufort Lager 50cl, Pils BB Lomé 65cl, Castel Beer 65cl, Awooyo Spéciale 65cl, Djama Pilsner 33cl, Youki Cocktail 50cl, Youki Pomelo 33cl, Coca-Cola Verre 50cl, Fanta Orange 33cl, Vitalo Grenadine 30cl, Eau Voltic 1,5L, Eau Minérale Possotomé 1,5L, XXL Energy 33cl*) accompagnées de leurs **photographies commerciales haute définition** (`/images/products/*.jpg`) et de **modèles 3D `.glb` texturés UV** ;
+   - **Stocks dépôts & stocks embarqués** dans les véhicules des livreurs, comptes préconfigurés et historique de livraisons.
 
 ### Accès aux interfaces
 
@@ -60,8 +60,8 @@ Au premier lancement, le service `backend` exécute automatiquement (`entrypoint
 
 - **Frontend unifié (`frontend/`)** :
   - **Next.js 14 (App Router) + TypeScript + Tailwind CSS**, mode sombre/clair et manifest **PWA** installable sur mobile.
-  - **3D Réelle (React Three Fiber / Three.js / Drei)** : vrais fichiers binaires glTF 2.0 (`essivivi_bottle.glb`, `essivivi_can.glb`, `essivivi_crate.glb`) réagissant au scroll et à la souris avec glaçons translucides et bulles montantes, plus une **Vue 3D temps réel de la Ville de Lomé** dans l'espace Gestionnaire.
-  - **Cartographie 2D** : **Leaflet + OpenStreetMap** (polygones des quartiers de Lomé, positions live des véhicules, sélection d'adresse au clic).
+  - **3D Réelle Texturée (React Three Fiber / Three.js / Drei)** : vrais fichiers binaires glTF 2.0 texturés UV (`essivivi_bottle.glb` Flag Spéciale 65cl, `essivivi_can.glb` Djama Pilsner 33cl, `essivivi_crate.glb` Casier Brasserie BB Lomé 12×65cl) réagissant au scroll et à la souris, plus une **Vue 3D temps réel du Grand Lomé** dans l'espace Gestionnaire.
+  - **Cartographie 2D & Géolocalisation Précise Togo** : **Leaflet + OpenStreetMap**, recherche d'adresses & géocodage inverse **Nominatim Togo (`countrycodes=tg`)** sur les 26 carrefours/communes du Grand Lomé, et calcul d'**itinéraires routiers réels OSRM** rue par rue.
   - **Mode hors-ligne partiel Livreur** : mise en file locale (`localStorage`) des points GPS et passages d'étapes en cas de coupure réseau mobile, avec synchronisation automatique dès la reconnexion (`/api/v1/drivers/me/offline-sync`).
 - **Backend API & Temps Réel (`backend/`)** :
   - **FastAPI (Python 3.12) + Pydantic v2 + SQLAlchemy 2.0 Async (`psycopg` v3) + GeoAlchemy2 + Alembic**.
@@ -128,7 +128,8 @@ essivivi/
     ├── Dockerfile                  # Build multi-stage Node 22 Alpine standalone non-root
     ├── public/
     │   ├── manifest.json           # Manifest PWA mobile
-    │   └── models/                 # Vrais modèles 3D glTF 2.0 (.glb) : bouteille, canette, casier
+    │   ├── images/                 # Photographies réelles des 14 boissons togolaises & hero Lomé
+    │   └── models/                 # Modèles 3D glTF 2.0 (.glb) texturés UV : Flag Spéciale, Djama, Casier BB Lomé
     └── src/
         ├── app/                    # Accueil 3D (/), Gestionnaire (/manager), Livreur (/driver), Client (/client)
         ├── components/             # Scène 3D .glb, Ville 3D Lomé, Carte Live OSM, Signature tactile, UI

@@ -88,6 +88,7 @@ class OrderItemOut(BaseModel):
     product_id: uuid.UUID
     product_sku: str
     product_name: str
+    image_url: str
     color_hex: str
     quantity: int
     unit_price_fcfa: int
@@ -258,6 +259,7 @@ def _serialize_hydrated_order(order: Order, viewer_role: UserRole) -> OrderHydra
                 product_id=it.product_id,
                 product_sku=it.product.sku,
                 product_name=it.product.name,
+                image_url=it.product.image_url,
                 color_hex=it.product.color_hex,
                 quantity=it.quantity,
                 unit_price_fcfa=it.unit_price_fcfa,

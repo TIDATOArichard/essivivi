@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-type ThemeMode = "dark" | "light";
+type ThemeMode = "light" | "dark";
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -10,16 +10,18 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>("dark");
+  const [theme, setTheme] = useState<ThemeMode>("light");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("essivivi_theme") as ThemeMode | null;
-    const initial: ThemeMode = saved === "light" ? "light" : "dark";
+    const saved = window.localStorage.getItem(
+      "essivivi_theme_v2"
+    ) as ThemeMode | null;
+    const initial: ThemeMode = saved === "dark" ? "dark" : "light";
     setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
   }, []);
@@ -27,7 +29,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = () => {
     setTheme((prev) => {
       const next: ThemeMode = prev === "dark" ? "light" : "dark";
-      window.localStorage.setItem("essivivi_theme", next);
+      window.localStorage.setItem("essivivi_theme_v2", next);
       document.documentElement.classList.toggle("dark", next === "dark");
       return next;
     });

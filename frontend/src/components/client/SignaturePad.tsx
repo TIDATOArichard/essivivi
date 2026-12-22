@@ -30,7 +30,7 @@ export default function SignaturePad({ onChangeSvg }: SignaturePadProps) {
       .filter((pts) => pts.length > 1)
       .map(
         (pts) =>
-          `<path d="M ${pts.map(([x, y]) => `${x} ${y}`).join(" L ")}" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>`
+          `<path d="M ${pts.map(([x, y]) => `${x} ${y}`).join(" L ")}" fill="none" stroke="#067A46" stroke-width="3" stroke-linecap="round"/>`
       )
       .join("");
     onChangeSvg(
@@ -88,14 +88,14 @@ export default function SignaturePad({ onChangeSvg }: SignaturePadProps) {
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        className="w-full h-32 rounded-xl border-2 border-dashed border-cyan-500/40 bg-white dark:bg-slate-950 touch-none cursor-crosshair"
+        className="w-full h-32 rounded-xl border-2 border-dashed border-[#067A46]/40 bg-white dark:bg-zinc-950 touch-none cursor-crosshair"
       >
         {strokes.map((pts, idx) =>
           pts.length > 1 ? (
             <polyline
               key={idx}
               fill="none"
-              stroke="#06b6d4"
+              stroke="#067A46"
               strokeWidth={3}
               strokeLinecap="round"
               strokeLinejoin="round"

@@ -41,6 +41,7 @@ class WarehouseStockItemOut(BaseModel):
     product_id: uuid.UUID
     product_sku: str
     product_name: str
+    image_url: str
     category: str
     quantity: int
     reserved_quantity: int
@@ -53,6 +54,7 @@ class DriverEmbeddedStockItemOut(BaseModel):
     product_id: uuid.UUID
     product_sku: str
     product_name: str
+    image_url: str
     category: str
     color_hex: str
     quantity: int
@@ -169,6 +171,7 @@ async def get_stocks_overview(
                 product_id=ws.product_id,
                 product_sku=ws.product.sku,
                 product_name=ws.product.name,
+                image_url=ws.product.image_url,
                 category=ws.product.category.value,
                 quantity=ws.quantity,
                 reserved_quantity=ws.reserved_quantity,
@@ -198,6 +201,7 @@ async def get_stocks_overview(
                     product_id=ds.product_id,
                     product_sku=ds.product.sku,
                     product_name=ds.product.name,
+                    image_url=ds.product.image_url,
                     category=ds.product.category.value,
                     color_hex=ds.product.color_hex,
                     quantity=ds.quantity,
@@ -304,6 +308,7 @@ async def replenish_warehouse_stock(
         product_id=ws.product_id,
         product_sku=ws.product.sku,
         product_name=ws.product.name,
+        image_url=ws.product.image_url,
         category=ws.product.category.value,
         quantity=ws.quantity,
         reserved_quantity=ws.reserved_quantity,

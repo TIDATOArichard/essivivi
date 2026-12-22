@@ -4,9 +4,9 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { AuthProvider } from "@/hooks/useAuth";
 
 export const metadata: Metadata = {
-  title: "ESSIVIVI – La livraison de boissons à Lomé",
+  title: "ESSIVIVI – La livraison de boissons à Lomé & Grand Lomé",
   description:
-    "Plateforme temps réel de livraison de boissons fraîches à Lomé (Togo) : Espace Client, Espace Livreur et Espace Gestionnaire.",
+    "Commandez vos boissons fraîches à Lomé et environs (Flag Spéciale, Beaufort, Pils, Djama, Youki, Voltic, Possotomé) : livraison express suivie sur carte en temps réel.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06b6d4",
+  themeColor: "#067A46",
   width: "device-width",
   initialScale: 1,
 };
@@ -25,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className="dark" suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning>
       <body className="min-h-screen transition-colors duration-200">
         <ThemeProvider>
           <AuthProvider>{children}</AuthProvider>

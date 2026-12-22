@@ -33,6 +33,7 @@ class DriverStockItemBrief(BaseModel):
     product_id: uuid.UUID
     product_sku: str
     product_name: str
+    image_url: str
     color_hex: str
     quantity: int
     reserved_quantity: int
@@ -110,6 +111,7 @@ def _serialize_driver_fleet_item(drv: DriverProfile) -> DriverFleetItemOut:
             product_id=s.product_id,
             product_sku=s.product.sku,
             product_name=s.product.name,
+            image_url=s.product.image_url,
             color_hex=s.product.color_hex,
             quantity=s.quantity,
             reserved_quantity=s.reserved_quantity,

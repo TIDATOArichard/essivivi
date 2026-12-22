@@ -697,17 +697,17 @@ export default function HomeCommercialLandingPage() {
               <div className="relative h-72 sm:h-80 overflow-hidden bg-stone-100 dark:bg-zinc-900">
                 <img
                   src="/images/hero-lome-delivery.jpg"
-                  alt="Livreur ESSIVIVI avec tricycle de casiers de boissons à Lomé"
+                  alt="Brasserie BB Lomé S.A. et casiers de boissons Pils et Awooyo à Lomé"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[11px]">
-                    Flotte Tricycles &amp; Fourgons Lomé
+                    Produits Authentiques BB Lomé, SNB &amp; Voltic Togo
                   </span>
                   <p className="text-base font-black leading-snug">
-                    Des dépôts de Tokoin, Agoè et Baguida directement à votre
-                    porte
+                    Vos vrais casiers et packs livrés directement des dépôts de
+                    Tokoin, Agoè et Baguida à votre porte
                   </p>
                 </div>
               </div>
@@ -788,12 +788,12 @@ export default function HomeCommercialLandingPage() {
               key={item.sku}
               className="group rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200/90 dark:border-zinc-800 overflow-hidden shadow-commercial hover:shadow-commercial-lg transition-all flex flex-col"
             >
-              <div className="relative h-48 bg-stone-100 dark:bg-zinc-900 overflow-hidden">
+              <div className="relative aspect-[96/76] bg-white dark:bg-zinc-900 overflow-hidden border-b border-stone-100 dark:border-zinc-800">
                 <img
                   src={item.image_url}
                   alt={item.name}
                   loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                 />
                 <span
                   className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-black text-white shadow"

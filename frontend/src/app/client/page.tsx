@@ -645,7 +645,7 @@ export default function ClientSpacePage() {
                       className="rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200/90 dark:border-zinc-800 overflow-hidden shadow-commercial flex flex-col justify-between group"
                     >
                       <div>
-                        <div className="relative h-48 bg-stone-100 dark:bg-zinc-900 overflow-hidden">
+                        <div className="relative aspect-[96/76] bg-white dark:bg-zinc-900 overflow-hidden border-b border-stone-100 dark:border-zinc-800">
                           <img
                             src={
                               p.image_url ||
@@ -653,7 +653,7 @@ export default function ClientSpacePage() {
                             }
                             alt={p.name}
                             loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />
                           <span
                             className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-black text-white shadow"

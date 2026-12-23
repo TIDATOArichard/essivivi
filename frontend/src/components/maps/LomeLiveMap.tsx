@@ -53,6 +53,7 @@ interface LomeLiveMapProps {
   center?: [number, number];
   zoom?: number;
   heightClass?: string;
+  tileMode?: "STREET" | "SATELLITE";
   zones?: Zone[];
   warehouses?: MapWarehouseMarker[];
   drivers?: MapDriverMarker[];
@@ -126,6 +127,7 @@ export default function LomeLiveMap({
   center = [6.1655, 1.2218],
   zoom = 12,
   heightClass = "h-[420px]",
+  tileMode = "STREET",
   zones = [],
   warehouses = [],
   drivers = [],
@@ -195,10 +197,17 @@ export default function LomeLiveMap({
         scrollWheelZoom={true}
         className="w-full h-full"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> • Grand Lomé, Togo'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        {tileMode === "SATELLITE" ? (
+          <TileLayer
+            attribution='&copy; Esri, Maxar, Earthstar Geographics • Vue Satellite Réelle Grand Lomé, Togo'
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          />
+        ) : (
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> • Grand Lomé, Togo'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+        )}
 
         {onPickLocation ? <MapClickPicker onPick={onPickLocation} /> : null}
         {pickedLocation ? (

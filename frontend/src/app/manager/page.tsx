@@ -43,18 +43,6 @@ const LomeLiveMap = dynamic(() => import("@/components/maps/LomeLiveMap"), {
   ),
 });
 
-const LomeCity3DView = dynamic(
-  () => import("@/components/three/LomeCity3DView"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-[500px] rounded-2xl bg-[#09120e] animate-pulse flex items-center justify-center text-xs font-bold text-emerald-400">
-        Initialisation 3D du Grand Lomé &amp; Environs...
-      </div>
-    ),
-  }
-);
-
 type ManagerTab =
   | "overview"
   | "surveillance"
@@ -156,7 +144,7 @@ export default function ManagerSpacePage() {
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<ManagerTab>("overview");
-  const [mapMode, setMapMode] = useState<"2D" | "3D">("2D");
+  const [mapMode, setMapMode] = useState<"STREET" | "SATELLITE">("STREET");
   const [socketConnected, setSocketConnected] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -510,7 +498,7 @@ export default function ManagerSpacePage() {
     },
     {
       id: "surveillance",
-      label: "Surveillance & Ville 3D",
+      label: "Surveillance & Satellite Live",
       icon: <MapIcon className="w-4 h-4" />,
       badge: alerts.length || undefined,
     },
@@ -786,46 +774,38 @@ export default function ManagerSpacePage() {
               <div className="inline-flex rounded-xl p-1 bg-stone-200/80 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-800">
                 <button
                   type="button"
-                  onClick={() => setMapMode("2D")}
+                  onClick={() => setMapMode("STREET")}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    mapMode === "2D"
+                    mapMode === "STREET"
                       ? "bg-[#067A46] text-white shadow-sm"
                       : "text-slate-600 dark:text-zinc-300"
                   }`}
                 >
-                  Carte Routière 2D (OSM)
+                  Carte Routière (OSM)
                 </button>
                 <button
                   type="button"
-                  onClick={() => setMapMode("3D")}
+                  onClick={() => setMapMode("SATELLITE")}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    mapMode === "3D"
+                    mapMode === "SATELLITE"
                       ? "bg-[#067A46] text-white shadow-sm"
                       : "text-slate-600 dark:text-zinc-300"
                   }`}
                 >
-                  Grand Lomé 3D (WebGL)
+                  Vue Satellite Réelle Lomé
                 </button>
               </div>
             </div>
 
-            {mapMode === "2D" ? (
-              <LomeLiveMap
-                heightClass="h-[480px]"
-                zoom={12}
-                zones={zones}
-                warehouses={warehouses}
-                drivers={mapDrivers}
-                orders={activeMapOrders}
-              />
-            ) : (
-              <LomeCity3DView
-                zones={zones}
-                warehouses={warehouses}
-                drivers={mapDrivers}
-                orders={activeMapOrders}
-              />
-            )}
+            <LomeLiveMap
+              heightClass="h-[480px]"
+              zoom={12}
+              tileMode={mapMode}
+              zones={zones}
+              warehouses={warehouses}
+              drivers={mapDrivers}
+              orders={activeMapOrders}
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Alerts List */}

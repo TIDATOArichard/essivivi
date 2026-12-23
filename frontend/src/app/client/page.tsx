@@ -7,17 +7,21 @@ import {
   CheckCircle2,
   Clock,
   Crosshair,
+  Film,
   History,
   MapPin,
   Minus,
   Navigation,
   Phone,
+  Play,
   Plus,
   Search,
   ShoppingBag,
   Smartphone,
   Sparkles,
   Star,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import TopBar from "@/components/ui/TopBar";
 import { useAuth } from "@/hooks/useAuth";
@@ -69,6 +73,51 @@ const ORDER_STATUS_FR: Record<string, string> = {
   CANCELLED: "Annulée",
 };
 
+const REAL_TOGO_BEVERAGE_VIDEOS = [
+  {
+    id: "pils",
+    title: "Pils BB Lomé — Authentique",
+    brand: "Brasserie BB Lomé",
+    videoSrc: "/videos/pils-bblome.mp4",
+    posterSrc: "/images/products/pils-togo.jpg",
+  },
+  {
+    id: "flag",
+    title: "Flag Spéciale — Fraîcheur",
+    brand: "Gamme BB Lomé",
+    videoSrc: "/videos/flag-togo.mp4",
+    posterSrc: "/images/products/flag-speciale.jpg",
+  },
+  {
+    id: "casiers",
+    title: "Casiers & Embouteillage Lomé",
+    brand: "Usine BB Lomé",
+    videoSrc: "/videos/casiers-usine-bblome.mp4",
+    posterSrc: "/images/hero-lome-delivery.jpg",
+  },
+  {
+    id: "beaufort",
+    title: "Beaufort Lager — Pur Malt",
+    brand: "Gamme BB Lomé",
+    videoSrc: "/videos/beaufort-lager.mp4",
+    posterSrc: "/images/products/beaufort-lager.jpg",
+  },
+  {
+    id: "youki",
+    title: "Gamme Youki — BB Lomé",
+    brand: "Sodas du Togo",
+    videoSrc: "/videos/youki-bblome.mp4",
+    posterSrc: "/images/products/youki-cocktail.jpg",
+  },
+  {
+    id: "djama",
+    title: "Djama Pilsner 228",
+    brand: "SNB Togo",
+    videoSrc: "/videos/djama-pilsner.mp4",
+    posterSrc: "/images/products/djama-pilsner.jpg",
+  },
+];
+
 export default function ClientSpacePage() {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -87,6 +136,9 @@ export default function ClientSpacePage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("ALL");
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [showVideoReel, setShowVideoReel] = useState(false);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
+  const [videoMuted, setVideoMuted] = useState(true);
 
   // Precise Togo / Grand Lomé Delivery Location State
   const [deliveryAddress, setDeliveryAddress] = useState<string>(
@@ -597,6 +649,96 @@ export default function ClientSpacePage() {
                   </div>
                 </div>
               ) : null}
+
+              {/* Collapsible Real Togolese Beverage Videos Strip (BB Lomé & SNB Togo) */}
+              <div className="rounded-2xl bg-[#0D233B] text-white border border-slate-800 overflow-hidden shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => setShowVideoReel((v) => !v)}
+                  className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/5 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-xl bg-[#F5A522]/20 text-[#F5A522] flex items-center justify-center">
+                      <Film className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-black text-white">
+                        Vidéos Réelles — Boissons &amp; Casiers du Togo (BB Lomé / SNB)
+                      </p>
+                      <p className="text-[11px] text-slate-300">
+                        Pils, Flag Spéciale, Beaufort, Youki, Djama &amp; Casiers Lomé
+                      </p>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-[#14B8A6] text-slate-950 text-[11px] font-black flex items-center gap-1 shrink-0">
+                    <Play className="w-3 h-3 fill-current" />
+                    {showVideoReel ? "Replier" : "Voir les 6 vidéos"}
+                  </span>
+                </button>
+
+                {showVideoReel ? (
+                  <div className="p-4 pt-1 grid grid-cols-1 md:grid-cols-12 gap-3 border-t border-white/10">
+                    <div className="md:col-span-7 relative rounded-xl overflow-hidden bg-black aspect-video">
+                      <video
+                        key={REAL_TOGO_BEVERAGE_VIDEOS[activeVideoIdx].videoSrc}
+                        src={REAL_TOGO_BEVERAGE_VIDEOS[activeVideoIdx].videoSrc}
+                        poster={REAL_TOGO_BEVERAGE_VIDEOS[activeVideoIdx].posterSrc}
+                        autoPlay
+                        loop
+                        muted={videoMuted}
+                        playsInline
+                        controls
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setVideoMuted((m) => !m)}
+                        className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center gap-1 border border-white/20"
+                      >
+                        {videoMuted ? (
+                          <>
+                            <VolumeX className="w-3 h-3 text-amber-400" />
+                            <span>Activer le son</span>
+                          </>
+                        ) : (
+                          <>
+                            <Volume2 className="w-3 h-3 text-teal-400" />
+                            <span>Son actif</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <div className="md:col-span-5 grid grid-cols-2 md:grid-cols-1 gap-1.5 max-h-52 overflow-y-auto pr-0.5">
+                      {REAL_TOGO_BEVERAGE_VIDEOS.map((vid, idx) => (
+                        <button
+                          key={vid.id}
+                          type="button"
+                          onClick={() => setActiveVideoIdx(idx)}
+                          className={`p-2 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${
+                            activeVideoIdx === idx
+                              ? "border-[#14B8A6] bg-[#14B8A6]/20 text-white"
+                              : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                          }`}
+                        >
+                          <img
+                            src={vid.posterSrc}
+                            alt={vid.title}
+                            className="w-10 h-10 rounded-lg object-cover shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-black truncate">
+                              {vid.title}
+                            </p>
+                            <p className="text-[10px] text-teal-300 truncate">
+                              {vid.brand}
+                            </p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
 
               {/* Search & Category Filter */}
               <div className="flex flex-col sm:flex-row gap-3">

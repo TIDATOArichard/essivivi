@@ -1,429 +1,170 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  Building2,
   CheckCircle2,
-  Clock,
-  Crosshair,
-  Film,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
   MapPin,
   Moon,
-  Play,
-  Search,
+  Phone,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Sun,
   Truck,
-  UserCheck,
-  Volume2,
-  VolumeX,
+  User,
+  UserPlus,
 } from "lucide-react";
 import { routeForRole, useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
-import { apiRequest, formatFcfa } from "@/lib/api";
-import {
-  GRAND_LOME_LANDMARKS,
-  reverseGeocodeLome,
-  searchGrandLomePlaces,
-  type TogoPlace,
-} from "@/lib/togoGeo";
-import type { DemoAccount, Product, UserRole } from "@/lib/types";
+import { apiRequest } from "@/lib/api";
+import { GRAND_LOME_LANDMARKS } from "@/lib/togoGeo";
+import type { DemoAccount, UserRole } from "@/lib/types";
 
-interface RealBeverageVideo {
-  id: string;
-  title: string;
-  brand: string;
-  subtitle: string;
-  src: string;
-  poster: string;
+interface RoleShowcaseMeta {
+  role: UserRole;
+  label: string;
+  spaceTitle: string;
+  tagline: string;
+  destinationLabel: string;
+  videoSrc: string;
+  posterSrc: string;
+  accentHex: string;
+  bullets: string[];
 }
 
-const REAL_BEVERAGE_VIDEOS: RealBeverageVideo[] = [
-  {
-    id: "casiers-bblome",
-    title: "Bouteilles & Casiers BB Lomé",
-    brand: "Brasserie BB Lomé",
-    subtitle:
-      "Embouteillage réel et mise en casiers des bouteilles en verre consignées à Lomé",
-    src: "/videos/casiers-usine-bblome.mp4",
-    poster: "/images/hero-lome-delivery.jpg",
+const ROLE_SHOWCASE: Record<UserRole, RoleShowcaseMeta> = {
+  CLIENT: {
+    role: "CLIENT",
+    label: "Client",
+    spaceTitle: "Espace Client — Commande & Suivi Live",
+    tagline:
+      "Commandez vos casiers et packs glacés (Flag Spéciale, Pils BB Lomé, Beaufort, Djama, Youki, Voltic, Possotomé) livrés en 20–35 min dans tout le Grand Lomé.",
+    destinationLabel: "Accès direct à la boutique Client",
+    videoSrc: "/videos/pils-bblome.mp4",
+    posterSrc: "/images/products/pils-togo.jpg",
+    accentHex: "#14B8A6",
+    bullets: [
+      "Catalogue réel des boissons du Togo à 4°C",
+      "Paiement T-Money, Flooz ou Espèces à la livraison",
+      "Suivi GPS du livreur rue par rue en temps réel",
+    ],
   },
-  {
-    id: "pils-bblome",
-    title: "PILS — La Bière Togolaise",
-    brand: "BB Lomé • Depuis 1964",
-    subtitle:
-      "Vraies bouteilles verre Pils BB Lomé plongées dans la glace et servies fraîches",
-    src: "/videos/pils-bblome.mp4",
-    poster: "/images/products/pils-togo.jpg",
+  DRIVER: {
+    role: "DRIVER",
+    label: "Livreur",
+    spaceTitle: "Espace Livreur — Missions GPS & Stock Véhicule",
+    tagline:
+      "Recevez vos missions proches dans Lomé et ses environs, suivez l'itinéraire routier exact, gérez votre stock embarqué et validez vos remises.",
+    destinationLabel: "Accès direct au terminal Livreur",
+    videoSrc: "/videos/casiers-usine-bblome.mp4",
+    posterSrc: "/images/hero-lome-delivery.jpg",
+    accentHex: "#F5A522",
+    bullets: [
+      "Partage GPS continu & navigation routière Grand Lomé",
+      "Suivi en direct du stock de casiers dans le véhicule",
+      "Validation par code client à 4 chiffres ou signature tactile",
+    ],
   },
-  {
-    id: "flag-togo",
-    title: "Flag Spéciale Glacée à 4°C",
-    brand: "BB Lomé • Togo",
-    subtitle:
-      "Bouteilles verre 65cl et canettes Flag Spéciale fraîchement sorties de la glace",
-    src: "/videos/flag-togo.mp4",
-    poster: "/images/products/flag-speciale.jpg",
+  MANAGER: {
+    role: "MANAGER",
+    label: "Gestionnaire",
+    spaceTitle: "Administration — Pilotage Global Grand Lomé",
+    tagline:
+      "Supervisez l'ensemble des commandes, les stocks des 3 dépôts (Tokoin, Agoè, Baguida), la flotte sur carte routière & satellite et les performances clients.",
+    destinationLabel: "Accès direct à l'Administration",
+    videoSrc: "/videos/flag-togo.mp4",
+    posterSrc: "/images/products/flag-speciale.jpg",
+    accentHex: "#F59E0B",
+    bullets: [
+      "Tableau de bord temps réel, chiffre d'affaires & alertes",
+      "Attribution automatique PostGIS ou assignation manuelle",
+      "Carte live OpenStreetMap & Vue Satellite du Grand Lomé",
+    ],
   },
-  {
-    id: "beaufort-lager",
-    title: "Beaufort Lager — Fraîcheur",
-    brand: "BB Lomé",
-    subtitle:
-      "Bouteilles émeraude Beaufort Lager givrées, livrées en casiers et packs à Lomé",
-    src: "/videos/beaufort-lager.mp4",
-    poster: "/images/products/beaufort-lager.jpg",
-  },
-  {
-    id: "youki-bblome",
-    title: "Gamme Youki — BB Lomé",
-    brand: "Youki • BB Lomé",
-    subtitle:
-      "Vraies bouteilles verre Youki Cocktail de Fruits, Agrumes et Orange au Togo",
-    src: "/videos/youki-bblome.mp4",
-    poster: "/images/products/youki-cocktail.jpg",
-  },
-  {
-    id: "djama-pilsner",
-    title: "Djama Pilsner — SNB Togo",
-    brand: "SNB Togo",
-    subtitle:
-      "La Pilsner togolaise pur malt brassée par la Société Nouvelle de Boissons",
-    src: "/videos/djama-pilsner.mp4",
-    poster: "/images/products/djama-pilsner.jpg",
-  },
-];
+};
 
-// Authentic Togolese catalog with real web photographs
-const STATIC_TOGO_CATALOG: Array<{
-  sku: string;
-  name: string;
-  brand: string;
-  category: Product["category"];
-  packaging: string;
-  unit_price_fcfa: number;
-  image_url: string;
-  color_hex: string;
-}> = [
-  {
-    sku: "ESS-BIERE-FLAG-C12",
-    name: "Flag Spéciale 65cl (Casier x12)",
-    brand: "BB Lomé",
-    category: "BEER",
-    packaging: "Casier de 12 bouteilles verre consignées 65cl",
-    unit_price_fcfa: 7800,
-    image_url: "/images/products/flag-speciale.jpg",
-    color_hex: "#DC2626",
-  },
-  {
-    sku: "ESS-BIERE-BEAUFORT-P6",
-    name: "Beaufort Lager 50cl (Pack x6)",
-    brand: "BB Lomé",
-    category: "BEER",
-    packaging: "Pack de 6 bouteilles verre émeraude 50cl",
-    unit_price_fcfa: 4200,
-    image_url: "/images/products/beaufort-lager.jpg",
-    color_hex: "#059669",
-  },
-  {
-    sku: "ESS-BIERE-PILS-C12",
-    name: "Pils BB Lomé 65cl (Casier x12)",
-    brand: "BB Lomé",
-    category: "BEER",
-    packaging: "Casier de 12 bouteilles verre 65cl",
-    unit_price_fcfa: 6600,
-    image_url: "/images/products/pils-togo.jpg",
-    color_hex: "#D97706",
-  },
-  {
-    sku: "ESS-BIERE-CASTEL-C12",
-    name: "Castel Beer 65cl (Casier x12)",
-    brand: "BB Lomé",
-    category: "BEER",
-    packaging: "Casier de 12 bouteilles verre 65cl",
-    unit_price_fcfa: 7200,
-    image_url: "/images/products/castel-beer.jpg",
-    color_hex: "#B91C1C",
-  },
-  {
-    sku: "ESS-BIERE-AWOOYO-P6",
-    name: "Awooyo Spéciale 65cl (Pack x6)",
-    brand: "BB Lomé",
-    category: "BEER",
-    packaging: "Pack de 6 bouteilles verre 65cl",
-    unit_price_fcfa: 4500,
-    image_url: "/images/products/awooyo-speciale.jpg",
-    color_hex: "#78350F",
-  },
-  {
-    sku: "ESS-BIERE-DJAMA-CAN6",
-    name: "Djama Pilsner 33cl (Pack x6)",
-    brand: "SNB Togo",
-    category: "BEER",
-    packaging: "Pack de 6 canettes & bouteilles 33cl",
-    unit_price_fcfa: 3600,
-    image_url: "/images/products/djama-pilsner.jpg",
-    color_hex: "#CA8A04",
-  },
-  {
-    sku: "ESS-SODA-YOUKI-COCKTAIL",
-    name: "Youki Cocktail de Fruits 50cl (Pack x12)",
-    brand: "Youki • BB Lomé",
-    category: "SODA",
-    packaging: "Casier de 12 bouteilles verre 50cl",
-    unit_price_fcfa: 4800,
-    image_url: "/images/products/youki-cocktail.jpg",
-    color_hex: "#EA580C",
-  },
-  {
-    sku: "ESS-SODA-YOUKI-POMELO",
-    name: "Youki Pomelo 33cl (Pack x12)",
-    brand: "Youki • BB Lomé",
-    category: "SODA",
-    packaging: "Pack de 12 bouteilles fraîcheur",
-    unit_price_fcfa: 4500,
-    image_url: "/images/products/youki-pomelo.jpg",
-    color_hex: "#F59E0B",
-  },
-  {
-    sku: "ESS-SODA-COCA-P12",
-    name: "Coca-Cola Original Verre 50cl (Casier x12)",
-    brand: "Coca-Cola",
-    category: "SODA",
-    packaging: "Casier de 12 bouteilles verre contour 50cl",
-    unit_price_fcfa: 5400,
-    image_url: "/images/products/coca-cola.jpg",
-    color_hex: "#DC2626",
-  },
-  {
-    sku: "ESS-SODA-FANTA-CAN12",
-    name: "Fanta Orange 33cl (Pack x12)",
-    brand: "Coca-Cola",
-    category: "SODA",
-    packaging: "Pack de 12 canettes 33cl",
-    unit_price_fcfa: 4800,
-    image_url: "/images/products/fanta-orange.jpg",
-    color_hex: "#F97316",
-  },
-  {
-    sku: "ESS-JUS-VITALO-C24",
-    name: "Vitalo Grenadine 30cl (Casier x24)",
-    brand: "Vital'o",
-    category: "JUICE",
-    packaging: "Casier de 24 bouteilles verre 30cl",
-    unit_price_fcfa: 6800,
-    image_url: "/images/products/vitalo-grenadine.jpg",
-    color_hex: "#E11D48",
-  },
-  {
-    sku: "ESS-EAU-VOLTIC-P6",
-    name: "Eau Minérale Voltic 1,5L (Fardeau x6)",
-    brand: "Voltic Togo",
-    category: "WATER",
-    packaging: "Fardeau de 6 bouteilles 1,5L",
-    unit_price_fcfa: 2400,
-    image_url: "/images/products/eau-voltic.jpg",
-    color_hex: "#0284C7",
-  },
-  {
-    sku: "ESS-EAU-POSSOTOME-P6",
-    name: "Eau Minérale Thermale Possotomé 1,5L (x6)",
-    brand: "Possotomé",
-    category: "WATER",
-    packaging: "Pack de 6 bouteilles naturelles 1,5L",
-    unit_price_fcfa: 2700,
-    image_url: "/images/products/eau-possotome.jpg",
-    color_hex: "#0D9488",
-  },
-  {
-    sku: "ESS-ENERGY-XXL-CAN12",
-    name: "XXL Energy 33cl (Pack x12)",
-    brand: "BB Lomé",
-    category: "ENERGY",
-    packaging: "Pack de 12 canettes énergisantes 33cl",
-    unit_price_fcfa: 6000,
-    image_url: "/images/products/xxl-energy.jpg",
-    color_hex: "#1D4ED8",
-  },
-];
-
-export default function HomeCommercialLandingPage() {
-  const { user, loginWithCredentials, registerAccount } = useAuth();
+export default function DedicatedAnimatedAuthPortal() {
+  const { user, loading, loginWithCredentials, registerAccount } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const router = useRouter();
-  const authSectionRef = useRef<HTMLDivElement>(null);
-
-  // Real beverage video states (Hero video + Section 3 video gallery — zero 3D!)
-  const [heroVideoIdx, setHeroVideoIdx] = useState<number>(1);
-  const [heroMuted, setHeroMuted] = useState<boolean>(true);
-  const [galleryVideoIdx, setGalleryVideoIdx] = useState<number>(0);
-  const [galleryMuted, setGalleryMuted] = useState<boolean>(true);
 
   const [authMode, setAuthMode] = useState<"LOGIN" | "REGISTER">("LOGIN");
   const [selectedRole, setSelectedRole] = useState<UserRole>("CLIENT");
-  const [storeCategory, setStoreCategory] = useState<string>("ALL");
-  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showDemoDrawer, setShowDemoDrawer] = useState(false);
 
-  // Grand Lomé & Environs precise address search state
-  const [selectedPlace, setSelectedPlace] = useState<TogoPlace>(
-    GRAND_LOME_LANDMARKS[5]
-  );
-  const [addressQuery, setAddressQuery] = useState<string>(
-    "Tokoin-Séminaire & Tokoin-Habitat, Lomé"
-  );
-  const [placeSuggestions, setPlaceSuggestions] = useState<TogoPlace[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [locatingGps, setLocatingGps] = useState(false);
-
-  // Login form state
-  const [identifier, setIdentifier] = useState("maquis.palmier@client.tg");
-  const [password, setPassword] = useState("Essivivi2026!");
+  // Login form state (clean and empty by default)
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
 
   // Registration form state
   const [fullName, setFullName] = useState("");
   const [regEmail, setRegEmail] = useState("");
-  const [regPhone, setRegPhone] = useState("+22890");
+  const [regPhone, setRegPhone] = useState("+228");
   const [regPassword, setRegPassword] = useState("");
   const [businessName, setBusinessName] = useState("");
-  const [clientType, setClientType] = useState("MAQUIS");
+  const [clientType, setClientType] = useState("PARTICULIER");
   const [regLandmarkId, setRegLandmarkId] = useState<string>(
     GRAND_LOME_LANDMARKS[5].id
   );
   const [vehicleType, setVehicleType] = useState("TRICYCLE");
-  const [vehiclePlate, setVehiclePlate] = useState("TG-7042-EV");
+  const [vehiclePlate, setVehiclePlate] = useState("");
 
   const [demoAccounts, setDemoAccounts] = useState<DemoAccount[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Immediate redirect if already authenticated: no home page, straight to role workspace!
   useEffect(() => {
-    apiRequest<Product[]>("/products")
-      .then((items) => {
-        if (items.length > 0) setLiveProducts(items);
-      })
-      .catch(() => {});
+    if (!loading && user) {
+      router.replace(routeForRole(user.role));
+    }
+  }, [loading, user, router]);
 
+  useEffect(() => {
     apiRequest<DemoAccount[]>("/auth/demo-accounts")
       .then(setDemoAccounts)
       .catch(() => {
         setDemoAccounts([
           {
-            label: "Maquis Le Palmier — Espace Client",
+            label: "Maquis Le Palmier — Client",
             role: "CLIENT",
             email: "maquis.palmier@client.tg",
             phone: "+22891220001",
             password_hint: "Essivivi2026!",
             neighborhood: "Tokoin Habitat",
-            highlight: "Commande boissons, T-Money/Flooz & suivi GPS live",
+            highlight: "Accès direct Espace Client",
           },
           {
-            label: "Koffi Mensah — Espace Livreur",
+            label: "Koffi Mensah — Livreur",
             role: "DRIVER",
             email: "koffi.mensah@essivivi.tg",
             phone: "+22890110001",
             password_hint: "Essivivi2026!",
-            neighborhood: "Tokoin / Grand Lomé",
-            highlight: "Missions GPS, itinéraire routier & stock véhicule",
+            neighborhood: "Tokoin",
+            highlight: "Accès direct Espace Livreur",
           },
           {
-            label: "Ama Kpegba — Espace Gestionnaire",
+            label: "Ama Kpegba — Gestionnaire",
             role: "MANAGER",
             email: "admin@essivivi.tg",
             phone: "+22890000100",
             password_hint: "Essivivi2026!",
-            neighborhood: "Dépôt Central Tokoin",
-            highlight: "Supervision Grand Lomé, stocks dépôts & carte live",
+            neighborhood: "Administration Grand Lomé",
+            highlight: "Accès direct Administration",
           },
         ]);
       });
   }, []);
-
-  // Debounced Togo / Grand Lomé Nominatim + DAGL address search
-  useEffect(() => {
-    if (!showSuggestions) return;
-    const timer = setTimeout(() => {
-      void searchGrandLomePlaces(addressQuery).then(setPlaceSuggestions);
-    }, 220);
-    return () => clearTimeout(timer);
-  }, [addressQuery, showSuggestions]);
-
-  const handleSelectLomePlace = (place: TogoPlace) => {
-    setSelectedPlace(place);
-    setAddressQuery(`${place.label} (${place.commune})`);
-    setRegLandmarkId(
-      GRAND_LOME_LANDMARKS.find((l) => l.id === place.id)?.id ||
-        GRAND_LOME_LANDMARKS[0].id
-    );
-    setShowSuggestions(false);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(
-        "essivivi_selected_place",
-        JSON.stringify(place)
-      );
-    }
-  };
-
-  const handleDetectRealGps = () => {
-    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-      return;
-    }
-    setLocatingGps(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = Number(pos.coords.latitude.toFixed(6));
-        const lng = Number(pos.coords.longitude.toFixed(6));
-        const formatted = await reverseGeocodeLome(lat, lng);
-        const gpsPlace: TogoPlace = {
-          id: "gps-live",
-          label: formatted,
-          sublabel: `${lat.toFixed(5)}°N, ${lng.toFixed(5)}°E • Togo`,
-          commune: "Position GPS",
-          lat,
-          lng,
-        };
-        handleSelectLomePlace(gpsPlace);
-        setLocatingGps(false);
-      },
-      () => {
-        setLocatingGps(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  };
-
-  const displayedCatalog = useMemo(() => {
-    const source =
-      liveProducts.length > 0
-        ? liveProducts.map((p) => ({
-            sku: p.sku,
-            name: p.name,
-            brand: p.brand,
-            category: p.category,
-            packaging: p.packaging,
-            unit_price_fcfa: p.unit_price_fcfa,
-            image_url: p.image_url || "/images/products/flag-speciale.jpg",
-            color_hex: p.color_hex,
-            in_stock: p.in_stock,
-          }))
-        : STATIC_TOGO_CATALOG.map((p) => ({ ...p, in_stock: true }));
-
-    if (storeCategory === "ALL") return source;
-    return source.filter((item) => item.category === storeCategory);
-  }, [liveProducts, storeCategory]);
-
-  const scrollToAuthForOrder = () => {
-    if (user) {
-      router.push(routeForRole(user.role));
-      return;
-    }
-    setSelectedRole("CLIENT");
-    authSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -431,31 +172,11 @@ export default function HomeCommercialLandingPage() {
     setSubmitting(true);
     try {
       const loggedUser = await loginWithCredentials(identifier, password);
-      router.push(routeForRole(loggedUser.role));
+      router.replace(routeForRole(loggedUser.role));
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : "Échec de connexion."
+        err instanceof Error ? err.message : "Identifiants incorrects."
       );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleQuickAccountLogin = async (acc: DemoAccount) => {
-    setErrorMsg(null);
-    setSelectedRole(acc.role);
-    setIdentifier(acc.email);
-    setPassword(acc.password_hint);
-    setSubmitting(true);
-    try {
-      const loggedUser = await loginWithCredentials(
-        acc.email,
-        acc.password_hint
-      );
-      router.push(routeForRole(loggedUser.role));
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Échec de connexion.");
-    } finally {
       setSubmitting(false);
     }
   };
@@ -465,922 +186,746 @@ export default function HomeCommercialLandingPage() {
     setErrorMsg(null);
     setSubmitting(true);
     const chosenPlace =
-      selectedPlace.id === "gps-live"
-        ? selectedPlace
-        : GRAND_LOME_LANDMARKS.find((l) => l.id === regLandmarkId) ||
-          selectedPlace;
+      GRAND_LOME_LANDMARKS.find((l) => l.id === regLandmarkId) ||
+      GRAND_LOME_LANDMARKS[5];
+
     try {
       const created = await registerAccount({
-        full_name: fullName,
-        email: regEmail,
-        phone: regPhone,
+        full_name: fullName.trim(),
+        email: regEmail.trim(),
+        phone: regPhone.trim(),
         password: regPassword,
         role: selectedRole,
-        business_name: selectedRole === "CLIENT" ? businessName || null : null,
+        business_name:
+          selectedRole === "CLIENT" && businessName.trim()
+            ? businessName.trim()
+            : null,
         client_type: selectedRole === "CLIENT" ? clientType : "PARTICULIER",
         default_address: `${chosenPlace.label}, ${chosenPlace.commune}, Grand Lomé, Togo`,
         vehicle_type: selectedRole === "DRIVER" ? vehicleType : "TRICYCLE",
-        vehicle_plate: selectedRole === "DRIVER" ? vehiclePlate : null,
+        vehicle_plate:
+          selectedRole === "DRIVER" && vehiclePlate.trim()
+            ? vehiclePlate.trim()
+            : null,
         lat: chosenPlace.lat,
         lng: chosenPlace.lng,
       });
-      router.push(routeForRole(created.role));
+      router.replace(routeForRole(created.role));
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : "Erreur lors de l'inscription."
+        err instanceof Error
+          ? err.message
+          : "Impossible de créer le compte. Vérifiez les champs saisis."
       );
-    } finally {
       setSubmitting(false);
     }
   };
 
-  const activeHeroVideo =
-    REAL_BEVERAGE_VIDEOS[heroVideoIdx] || REAL_BEVERAGE_VIDEOS[0];
-  const activeGalleryVideo =
-    REAL_BEVERAGE_VIDEOS[galleryVideoIdx] || REAL_BEVERAGE_VIDEOS[1];
+  const handleQuickDemoAccess = async (acc: DemoAccount) => {
+    setErrorMsg(null);
+    setSelectedRole(acc.role);
+    setSubmitting(true);
+    try {
+      const loggedUser = await loginWithCredentials(
+        acc.email,
+        acc.password_hint
+      );
+      router.replace(routeForRole(loggedUser.role));
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Échec de connexion.");
+      setSubmitting(false);
+    }
+  };
+
+  if (loading || user) {
+    return (
+      <div className="min-h-screen bg-[#0D233B] flex flex-col items-center justify-center gap-4 p-4">
+        <motion.img
+          src="/images/logo-essivivi-badge.png"
+          alt="ESSIVIVI"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          className="w-44 h-auto rounded-2xl shadow-2xl"
+        />
+        <div className="flex items-center gap-2 text-xs font-bold text-teal-300">
+          <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+          <span>Redirection vers votre espace ESSIVIVI...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const activeShowcase = ROLE_SHOWCASE[selectedRole];
+  const passwordHasMinLen = regPassword.length >= 8;
+  const passwordHasMix =
+    /[A-Za-z]/.test(regPassword) && /\d/.test(regPassword);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top Announcement Strip */}
-      <div className="bg-[#067A46] text-white text-xs py-2 px-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <p className="font-bold flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            <span>
-              Livraison express de boissons glacées dans les 13 communes du
-              Grand Lomé &amp; environs (Golfe 1–7 &amp; Agoè-Nyivé 1–6)
-            </span>
-          </p>
-          <span className="hidden md:inline font-semibold text-emerald-100">
-            Dépôts Tokoin • Agoè-Assiyéyé RN1 • Baguida RN2
-          </span>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F4F6F9] dark:bg-[#0B1522] relative overflow-hidden">
+      {/* LEFT PANEL: OFFICIAL ESSIVIVI LOGO + ANIMATED ROLE & REAL VIDEO SHOWCASE */}
+      <div className="lg:col-span-6 relative bg-[#0D233B] text-white flex flex-col justify-between p-6 sm:p-10 lg:p-12 overflow-hidden">
+        {/* Animated ambient glows matching the uploaded logo's Aqua-Teal & Golden-Amber */}
+        <motion.div
+          animate={{
+            x: [0, 28, -12, 0],
+            y: [0, -22, 16, 0],
+            scale: [1, 1.08, 0.96, 1],
+          }}
+          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#14B8A6]/20 blur-3xl"
+        />
+        <motion.div
+          animate={{
+            x: [0, -24, 18, 0],
+            y: [0, 26, -16, 0],
+            scale: [1, 0.94, 1.1, 1],
+          }}
+          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -bottom-28 -right-20 w-[26rem] h-[26rem] rounded-full bg-[#F5A522]/20 blur-3xl"
+        />
+
+        {/* Animated decorative bubbles & grid echoing the ESSIVIVI chilled beverage identity */}
+        <div className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]" />
+        {[
+          { left: "12%", size: 10, duration: 9, delay: 0 },
+          { left: "28%", size: 6, duration: 11, delay: 2 },
+          { left: "52%", size: 12, duration: 13, delay: 1 },
+          { left: "74%", size: 8, duration: 10, delay: 3 },
+          { left: "88%", size: 14, duration: 12, delay: 1.5 },
+        ].map((b, idx) => (
+          <motion.span
+            key={idx}
+            animate={{ y: [0, -140], opacity: [0, 0.45, 0] }}
+            transition={{
+              duration: b.duration,
+              delay: b.delay,
+              repeat: Infinity,
+              ease: "easeOut",
+            }}
+            style={{ left: b.left, width: b.size, height: b.size }}
+            className="pointer-events-none absolute bottom-6 rounded-full bg-gradient-to-tr from-[#14B8A6]/60 to-[#F5A522]/60 blur-[0.5px]"
+          />
+        ))}
+
+        {/* Top Official Logo Block */}
+        <div className="relative z-10 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: -14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            className="inline-flex flex-col items-center lg:items-start"
+          >
+            <motion.img
+              src="/images/logo-essivivi-badge.png"
+              alt="Logo officiel ESSIVIVI — La livraison de boissons à Lomé"
+              whileHover={{ scale: 1.02 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              className="w-52 sm:w-64 lg:w-72 h-auto object-contain select-none drop-shadow-[0_12px_28px_rgba(0,0,0,0.35)]"
+            />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.1 }}
+            className="space-y-1.5 max-w-md"
+          >
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-amber-300">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>La livraison de boissons à Lomé &amp; Grand Lomé (Togo)</span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed hidden sm:block">
+              Connectez-vous ou créez votre compte pour accéder directement à
+              votre espace dédié en temps réel.
+            </p>
+          </motion.div>
+        </div>
+
+        {/* Dynamic Role Preview Card with Real Togolese Beverage Video Loop (Desktop & Tablet) */}
+        <div className="relative z-10 my-6 hidden sm:block">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeShowcase.role}
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -14, scale: 0.98 }}
+              transition={{ duration: 0.32, ease: "easeOut" }}
+              className="rounded-3xl overflow-hidden bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-2xl"
+            >
+              <div className="relative h-44 lg:h-48 bg-black overflow-hidden">
+                <video
+                  key={activeShowcase.videoSrc}
+                  src={activeShowcase.videoSrc}
+                  poster={activeShowcase.posterSrc}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover opacity-90"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D233B] via-[#0D233B]/30 to-transparent" />
+                <div className="absolute top-3 left-3">
+                  <span
+                    className="px-3 py-1 rounded-full text-[11px] font-black text-slate-950 shadow"
+                    style={{ backgroundColor: activeShowcase.accentHex }}
+                  >
+                    {activeShowcase.destinationLabel}
+                  </span>
+                </div>
+                <div className="absolute bottom-3 left-4 right-4">
+                  <h2 className="text-base lg:text-lg font-black text-white">
+                    {activeShowcase.spaceTitle}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="p-5 space-y-3">
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  {activeShowcase.tagline}
+                </p>
+                <div className="space-y-1.5">
+                  {activeShowcase.bullets.map((b) => (
+                    <div
+                      key={b}
+                      className="flex items-center gap-2 text-xs font-semibold text-teal-200"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#14B8A6] shrink-0" />
+                      <span>{b}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Bottom Coverage Footer */}
+        <div className="relative z-10 hidden lg:flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/10">
+          <span>13 Communes du Grand Lomé • Golfe &amp; Agoè-Nyivé</span>
+          <span>T-Money • Flooz • Espèces</span>
         </div>
       </div>
 
-      {/* Commercial Marketplace Sticky Header */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#171A1E]/95 backdrop-blur-xl border-b border-stone-200/90 dark:border-zinc-800 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#067A46] flex items-center justify-center shadow-md shadow-emerald-700/20 relative overflow-hidden">
-              <span className="font-black text-white text-lg tracking-tighter">
-                EV
-              </span>
-              <span className="absolute bottom-0 inset-x-0 h-1 bg-amber-400" />
-            </div>
-            <div>
-              <span className="font-black text-xl tracking-tight text-slate-900 dark:text-white">
-                ESSI
-                <span className="text-[#067A46] dark:text-emerald-400">
-                  VIVI
-                </span>
-              </span>
-              <p className="text-[11px] font-medium text-stone-500 dark:text-zinc-400">
-                La livraison de boissons à Lomé
-              </p>
-            </div>
-          </div>
-
-          <nav className="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-700 dark:text-zinc-300">
-            <a
-              href="#catalogue"
-              className="hover:text-[#067A46] dark:hover:text-emerald-400 transition-colors"
-            >
-              Nos Boissons
-            </a>
-            <a
-              href="#videos-boissons"
-              className="hover:text-[#067A46] dark:hover:text-emerald-400 transition-colors"
-            >
-              Vidéos Officielles
-            </a>
-            <a
-              href="#zones-lome"
-              className="hover:text-[#067A46] dark:hover:text-emerald-400 transition-colors"
-            >
-              Grand Lomé &amp; Environs
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-xs font-bold text-slate-700 dark:text-zinc-200 max-w-[230px]">
-              <MapPin className="w-3.5 h-3.5 text-[#067A46] shrink-0" />
-              <span className="truncate">{selectedPlace.label}</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Mode clair / sombre"
-              className="p-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-900 hover:border-[#067A46] transition-colors"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
-              )}
-            </button>
-
-            {user ? (
-              <button
-                type="button"
-                onClick={() => router.push(routeForRole(user.role))}
-                className="px-4 py-2.5 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
-              >
-                <span>Mon espace</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+      {/* RIGHT PANEL: DYNAMIC ANIMATED LOGIN & ROLE-BASED REGISTRATION FORM */}
+      <div className="lg:col-span-6 flex flex-col justify-center items-center p-4 sm:p-8 lg:p-12 relative">
+        {/* Top-Right Theme Toggle */}
+        <div className="w-full max-w-md flex items-center justify-between mb-4">
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-[#067A46] dark:text-[#14B8A6]" />
+            Portail sécurisé ESSIVIVI Togo
+          </span>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Basculer le thème clair ou sombre"
+            className="p-2.5 rounded-xl bg-white dark:bg-[#162231] border border-slate-200 dark:border-slate-800 hover:border-[#14B8A6] transition-colors shadow-sm"
+          >
+            {theme === "dark" ? (
+              <Sun className="w-4 h-4 text-amber-400" />
             ) : (
-              <button
-                type="button"
-                onClick={() =>
-                  authSectionRef.current?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="px-4 py-2.5 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
-              >
-                <span>Connexion / Inscription</span>
-              </button>
+              <Moon className="w-4 h-4 text-slate-700" />
             )}
-          </div>
+          </button>
         </div>
-      </header>
 
-      {/* SECTION 1: COMMERCIAL HERO + REAL BEVERAGE VIDEO + GRAND LOME ADDRESS SEARCH */}
-      <section className="relative overflow-hidden border-b border-stone-200/80 dark:border-zinc-800/80 bg-gradient-to-br from-[#FFFDF7] via-[#F5FBF7] to-[#FEF7EC] dark:from-[#131716] dark:via-[#111513] dark:to-[#171511]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="lg:col-span-6 space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold">
-              <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              <span>Livraison en 20 à 35 min • Lomé &amp; Grand Lomé (Togo)</span>
-            </div>
-
-            <div className="space-y-3">
-              <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.06]">
-                ESSI
-                <span className="text-[#067A46] dark:text-emerald-400">
-                  VIVI
-                </span>
-                <span className="block text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-zinc-200 mt-2">
-                  La livraison de boissons à Lomé
-                </span>
-              </h1>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 max-w-xl leading-relaxed">
-                Vos vrais casiers et packs authentiques —{" "}
-                <strong className="text-slate-900 dark:text-white">
-                  Flag Spéciale, Beaufort Lager, Pils BB Lomé, Castel, Awooyo,
-                  Djama, Youki, Vitalo, Voltic et Possotomé
-                </strong>{" "}
-                — livrés bien glacés aux maquis, bars, restaurants, hôtels et
-                domiciles dans tout Lomé et ses environs.
-              </p>
-            </div>
-
-            {/* Real Togo / Grand Lomé Delivery Address Search Bar */}
-            <div className="relative max-w-xl">
-              <div className="p-2 rounded-2xl bg-white dark:bg-[#1C2024] border-2 border-stone-200 dark:border-zinc-700 focus-within:border-[#067A46] shadow-commercial-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <div className="flex items-center gap-2.5 flex-1 px-3 py-1.5">
-                  <MapPin className="w-5 h-5 text-[#067A46] shrink-0" />
-                  <input
-                    type="text"
-                    value={addressQuery}
-                    onFocus={() => {
-                      setShowSuggestions(true);
-                      if (placeSuggestions.length === 0) {
-                        setPlaceSuggestions(GRAND_LOME_LANDMARKS.slice(0, 8));
-                      }
-                    }}
-                    onChange={(e) => {
-                      setAddressQuery(e.target.value);
-                      setShowSuggestions(true);
-                    }}
-                    placeholder="Entrez votre quartier, rue ou carrefour (Tokoin, Agoè, Baguida, Sagbado...)"
-                    className="w-full bg-transparent text-xs sm:text-sm font-semibold text-slate-900 dark:text-white outline-none placeholder:text-stone-400"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 px-1 sm:px-0">
-                  <button
-                    type="button"
-                    onClick={handleDetectRealGps}
-                    disabled={locatingGps}
-                    className="px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors"
-                    title="Utiliser ma position GPS exacte au Togo"
-                  >
-                    <Crosshair className="w-3.5 h-3.5 text-[#067A46]" />
-                    <span>{locatingGps ? "GPS..." : "Me localiser"}</span>
-                  </button>
-
-                  <a
-                    href="#catalogue"
-                    className="px-4 py-2.5 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white text-xs font-black flex items-center justify-center gap-1.5 shrink-0 shadow-sm transition-colors"
-                  >
-                    <Search className="w-3.5 h-3.5" />
-                    <span>Commander</span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Autocomplete Dropdown of Verified Togo / Grand Lomé Places */}
-              {showSuggestions && placeSuggestions.length > 0 ? (
-                <div className="absolute left-0 right-0 mt-2 z-30 rounded-2xl bg-white dark:bg-[#1C2024] border border-stone-200 dark:border-zinc-700 shadow-2xl max-h-72 overflow-y-auto divide-y divide-stone-100 dark:divide-zinc-800">
-                  <div className="px-3.5 py-2 flex items-center justify-between text-[11px] font-bold text-stone-500 dark:text-zinc-400 bg-stone-50 dark:bg-zinc-900/70">
-                    <span>Localités Grand Lomé &amp; OpenStreetMap Togo</span>
-                    <button
-                      type="button"
-                      onClick={() => setShowSuggestions(false)}
-                      className="text-[#067A46] hover:underline"
-                    >
-                      Fermer
-                    </button>
-                  </div>
-                  {placeSuggestions.map((place) => (
-                    <button
-                      key={place.id}
-                      type="button"
-                      onClick={() => handleSelectLomePlace(place)}
-                      className="w-full px-4 py-2.5 text-left hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 flex items-start justify-between gap-3 transition-colors"
-                    >
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 dark:text-white">
-                          {place.label}
-                        </p>
-                        <p className="text-[11px] text-stone-500 dark:text-zinc-400 line-clamp-1">
-                          {place.sublabel}
-                        </p>
-                      </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600/10 text-[#067A46] dark:text-emerald-300 shrink-0">
-                        {place.commune}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-
-            {/* Quick Neighborhood Chips across Lomé & Environs */}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-stone-500 dark:text-zinc-400 font-semibold mr-1">
-                Zones populaires :
-              </span>
-              {GRAND_LOME_LANDMARKS.filter((l) =>
-                [
-                  "tokoin-seminaire",
-                  "be-kpota",
-                  "assigame",
-                  "adidogome-douane",
-                  "agoe-assiyeye",
-                  "hedzranawoe",
-                  "baguida",
-                  "sagbado",
-                  "zanguera",
-                ].includes(l.id)
-              ).map((place) => (
-                <button
-                  key={place.id}
-                  type="button"
-                  onClick={() => handleSelectLomePlace(place)}
-                  className={`px-2.5 py-1 rounded-full font-semibold border transition-colors ${
-                    selectedPlace.id === place.id
-                      ? "bg-[#067A46] text-white border-[#067A46]"
-                      : "bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:border-[#067A46]"
-                  }`}
-                >
-                  {place.label.split("—")[0].split("&")[0].trim()}
-                </button>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Right 6 cols: REAL AUTOPLAYING BEVERAGE VIDEO + REAL PHOTO THUMBNAILS (Zero 3D!) */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.08 }}
-            className="lg:col-span-6"
-          >
-            <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial-lg">
-              <div className="relative aspect-video bg-black overflow-hidden">
-                <video
-                  key={activeHeroVideo.id}
-                  src={activeHeroVideo.src}
-                  poster={activeHeroVideo.poster}
-                  autoPlay
-                  muted={heroMuted}
-                  loop
-                  playsInline
-                  className="w-full h-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
-
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-black text-[11px] shadow">
-                    {activeHeroVideo.brand}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setHeroMuted((m) => !m)}
-                    className="px-3 py-1.5 rounded-full bg-black/65 hover:bg-black/85 text-white text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-md border border-white/20 transition-colors"
-                  >
-                    {heroMuted ? (
-                      <>
-                        <VolumeX className="w-3.5 h-3.5 text-amber-300" />
-                        <span>Activer le son</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Son actif</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div className="pointer-events-none absolute bottom-3.5 left-4 right-4 text-white">
-                  <p className="text-base sm:text-lg font-black leading-tight">
-                    {activeHeroVideo.title}
-                  </p>
-                  <p className="text-xs text-stone-200 line-clamp-1 mt-0.5">
-                    {activeHeroVideo.subtitle}
-                  </p>
-                </div>
-              </div>
-
-              {/* Quick Real Video Selector Strip with Real Bottle/Crate Photos */}
-              <div className="p-3 bg-stone-50 dark:bg-zinc-900/90 border-t border-stone-200 dark:border-zinc-800 grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {REAL_BEVERAGE_VIDEOS.map((vid, idx) => (
-                  <button
-                    key={vid.id}
-                    type="button"
-                    onClick={() => setHeroVideoIdx(idx)}
-                    className={`group rounded-xl overflow-hidden border text-left transition-all ${
-                      heroVideoIdx === idx
-                        ? "border-[#067A46] ring-2 ring-[#067A46]/30 bg-white dark:bg-zinc-800"
-                        : "border-stone-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900 hover:border-[#067A46]"
-                    }`}
-                  >
-                    <div className="relative h-12 bg-white dark:bg-zinc-950 overflow-hidden">
-                      <img
-                        src={vid.poster}
-                        alt={vid.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                      />
-                      <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
-                        <Play className="w-3.5 h-3.5 text-white fill-white" />
-                      </div>
-                    </div>
-                    <p className="px-1.5 py-1 text-[10px] font-bold truncate text-slate-800 dark:text-zinc-200">
-                      {vid.title.split("—")[0].trim()}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* SECTION 2: REAL PHOTOGRAPHIC BEVERAGE CATALOG STOREFRONT */}
-      <section
-        id="catalogue"
-        className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 space-y-6"
-      >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-black uppercase tracking-wider text-[#067A46] dark:text-emerald-400">
-              Catalogue Authentique Togo
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
-              Nos boissons fraîches livrées à{" "}
-              {selectedPlace.label.split("—")[0].trim()}
-            </h2>
-          </div>
-
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {[
-              ["ALL", "Toutes (14)"],
-              ["BEER", "Bières BB Lomé & SNB"],
-              ["SODA", "Sodas & Youki"],
-              ["WATER", "Eaux Minérales"],
-              ["JUICE", "Jus"],
-              ["ENERGY", "Énergie"],
-            ].map(([code, label]) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setStoreCategory(code)}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all ${
-                  storeCategory === code
-                    ? "bg-[#067A46] text-white border-[#067A46] shadow-sm"
-                    : "bg-white dark:bg-[#1A1D21] text-slate-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-800 hover:border-[#067A46]"
-                }`}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="w-full max-w-md rounded-3xl bg-white dark:bg-[#131F2E] border border-slate-200/90 dark:border-slate-800 shadow-[0_20px_60px_-15px_rgba(13,35,59,0.18)] p-6 sm:p-8 space-y-5"
+        >
+          {/* Animated Header Title */}
+          <div className="space-y-1">
+            <AnimatePresence mode="wait">
+              <motion.h1
+                key={authMode}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 10 }}
+                transition={{ duration: 0.2 }}
+                className="text-2xl font-black tracking-tight text-slate-900 dark:text-white"
               >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {displayedCatalog.map((item) => (
-            <div
-              key={item.sku}
-              className="group rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200/90 dark:border-zinc-800 overflow-hidden shadow-commercial hover:shadow-commercial-lg transition-all flex flex-col"
-            >
-              <div className="relative aspect-[96/76] bg-white dark:bg-zinc-900 overflow-hidden border-b border-stone-100 dark:border-zinc-800">
-                <img
-                  src={item.image_url}
-                  alt={item.name}
-                  loading="lazy"
-                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                />
-                <span
-                  className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-black text-white shadow"
-                  style={{ backgroundColor: item.color_hex }}
-                >
-                  {item.brand}
-                </span>
-                <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 dark:bg-zinc-900/90 text-[#067A46] dark:text-emerald-400 shadow-sm">
-                  Glacé 4°C
-                </span>
-              </div>
-
-              <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white leading-snug">
-                    {item.name}
-                  </h3>
-                  <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-1">
-                    {item.packaging}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-stone-100 dark:border-zinc-800 flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-base font-black text-slate-900 dark:text-white">
-                      {formatFcfa(item.unit_price_fcfa)}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={scrollToAuthForOrder}
-                    className="px-3.5 py-2 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors"
-                  >
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>Commander</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 3: REAL TOGOLESE BEVERAGE VIDEOS SHOWCASE (ZERO 3D!) + MULTI-SPACE AUTH PORTAL */}
-      <section
-        id="videos-boissons"
-        ref={authSectionRef}
-        className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-      >
-        {/* Left 7 cols: Real Official BB Lomé & SNB Togo Videos + Grand Lomé Coverage */}
-        <div className="lg:col-span-7 space-y-5">
-          <div className="space-y-1.5">
-            <span className="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-              <Film className="w-3.5 h-3.5" />
-              Vidéos Réelles — Brasserie BB Lomé &amp; SNB Togo
-            </span>
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-              Découvrez nos vraies boissons et casiers du Togo en vidéo
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
-              Pils BB Lomé, Flag Spéciale glacée à 4°C, Beaufort Lager, Youki,
-              Djama Pilsner et mise en casiers réelle à l&apos;usine de Lomé.
+                {authMode === "LOGIN"
+                  ? "Connexion à votre espace"
+                  : `Créer un compte ${activeShowcase.label}`}
+              </motion.h1>
+            </AnimatePresence>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {authMode === "LOGIN"
+                ? "Entrez vos identifiants pour accéder directement à votre page dédiée."
+                : `Inscrivez-vous pour accéder immédiatement à l'espace ${activeShowcase.label}.`}
             </p>
           </div>
 
-          {/* Video Brand Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            {REAL_BEVERAGE_VIDEOS.map((vid, idx) => (
-              <button
-                key={vid.id}
-                type="button"
-                onClick={() => setGalleryVideoIdx(idx)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
-                  galleryVideoIdx === idx
-                    ? "bg-[#067A46] text-white border-[#067A46] shadow-sm"
-                    : "bg-white dark:bg-[#1A1D21] border-stone-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:border-[#067A46]"
-                }`}
-              >
-                <Play className="w-3 h-3 fill-current" />
-                <span>{vid.title.split("—")[0].trim()}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Real HTML5 MP4 Video Showcase Card */}
-          <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial-lg">
-            <div className="relative aspect-video bg-black">
-              <video
-                key={activeGalleryVideo.id}
-                src={activeGalleryVideo.src}
-                poster={activeGalleryVideo.poster}
-                autoPlay
-                muted={galleryMuted}
-                loop
-                playsInline
-                controls
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-black">
-                    {activeGalleryVideo.brand}
-                  </span>
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                    {activeGalleryVideo.title}
-                  </h3>
-                </div>
-                <p className="text-xs text-stone-500 dark:text-zinc-400 mt-1">
-                  {activeGalleryVideo.subtitle}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
+          {/* Sliding Animated Mode Switcher: Connexion <-> Créer un compte */}
+          <div className="relative grid grid-cols-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-[#0B1522] border border-slate-200/80 dark:border-slate-800">
+            {(
+              [
+                ["LOGIN", "Se connecter"],
+                ["REGISTER", "Créer un compte"],
+              ] as const
+            ).map(([mode, label]) => {
+              const active = authMode === mode;
+              return (
                 <button
-                  type="button"
-                  onClick={() => setGalleryMuted((m) => !m)}
-                  className="px-3 py-2 rounded-xl bg-stone-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold flex items-center gap-1.5"
-                >
-                  {galleryMuted ? (
-                    <>
-                      <VolumeX className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Son</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="w-3.5 h-3.5 text-[#067A46]" />
-                      <span>Son actif</span>
-                    </>
-                  )}
-                </button>
-                <a
-                  href="#catalogue"
-                  className="px-3.5 py-2 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white text-xs font-bold"
-                >
-                  Voir au catalogue
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Grand Lomé & Environs Coverage Highlights */}
-          <div
-            id="zones-lome"
-            className="p-5 rounded-2xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial space-y-3"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <Truck className="w-4 h-4 text-[#067A46]" />
-                Couverture complète : Lomé, Golfe 1–7, Agoè-Nyivé 1–6 &amp;
-                Environs
-              </h3>
-              <span className="text-[11px] font-bold text-[#067A46] dark:text-emerald-400">
-                Frais dès 500 FCFA
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-              Tokoin • Bè &amp; Akodésséwa • Centre-Ville Assivito &amp;
-              Amoutivé • Nyékonakpoè • Kodjoviakopé (Aflao) • Hedzranawoé,
-              Aéroport &amp; Kégué • Djidjolé, Totsi &amp; Agbalépédogan •
-              Adidogomé, Sagbado &amp; Ségbé • Agoè-Assiyéyé &amp; Cacavéli •
-              Légbassito &amp; Vakpossito • Zanguéra • Baguida, Avépozo &amp;
-              Kpogan • Togblékopé &amp; Adétikopé.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              <div className="p-3 rounded-xl bg-stone-50 dark:bg-zinc-900/80 border border-stone-200/70 dark:border-zinc-800">
-                <p className="text-xs font-black text-slate-900 dark:text-white">
-                  Attribution PostGIS
-                </p>
-                <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5">
-                  Sélection automatique du livreur le plus proche disposant du
-                  stock embarqué.
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-stone-50 dark:bg-zinc-900/80 border border-stone-200/70 dark:border-zinc-800">
-                <p className="text-xs font-black text-slate-900 dark:text-white">
-                  T-Money, Flooz &amp; Cash
-                </p>
-                <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5">
-                  Paiement Mobile Money Togo ou espèces à la remise des casiers.
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-stone-50 dark:bg-zinc-900/80 border border-stone-200/70 dark:border-zinc-800">
-                <p className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#067A46]" />
-                  Preuve Sécurisée
-                </p>
-                <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5">
-                  Validation par code client à 4 chiffres ou signature tactile.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right 5 cols: Multi-Role Login / Registration Card */}
-        <div className="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial-lg space-y-5">
-          <div>
-            <h2 className="text-lg font-black text-slate-900 dark:text-white">
-              Accéder à votre espace ESSIVIVI
-            </h2>
-            <p className="text-xs text-stone-500 dark:text-zinc-400">
-              Trois espaces synchronisés en temps réel : Client, Livreur et
-              Gestionnaire.
-            </p>
-          </div>
-
-          {/* Mode Switcher: Connexion / Inscription */}
-          <div className="grid grid-cols-2 p-1 rounded-2xl bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode("LOGIN");
-                setErrorMsg(null);
-              }}
-              className={`py-2.5 rounded-xl text-xs font-black transition-all ${
-                authMode === "LOGIN"
-                  ? "bg-[#067A46] text-white shadow-sm"
-                  : "text-stone-500 dark:text-zinc-400"
-              }`}
-            >
-              Connexion
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode("REGISTER");
-                setErrorMsg(null);
-              }}
-              className={`py-2.5 rounded-xl text-xs font-black transition-all ${
-                authMode === "REGISTER"
-                  ? "bg-[#067A46] text-white shadow-sm"
-                  : "text-stone-500 dark:text-zinc-400"
-              }`}
-            >
-              Créer un compte
-            </button>
-          </div>
-
-          {/* Role Selector */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-600 dark:text-zinc-400">
-              Votre profil :
-            </label>
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              {(
-                [
-                  ["CLIENT", "Client", "🍺"],
-                  ["DRIVER", "Livreur", "🛵"],
-                  ["MANAGER", "Gestionnaire", "📊"],
-                ] as Array<[UserRole, string, string]>
-              ).map(([roleCode, label, emoji]) => (
-                <button
-                  key={roleCode}
+                  key={mode}
                   type="button"
                   onClick={() => {
-                    setSelectedRole(roleCode);
-                    if (authMode === "LOGIN") {
-                      const matching = demoAccounts.find(
-                        (d) => d.role === roleCode
-                      );
-                      if (matching) {
-                        setIdentifier(matching.email);
-                        setPassword(matching.password_hint);
-                      }
-                    }
+                    setAuthMode(mode);
+                    setErrorMsg(null);
                   }}
-                  className={`py-2.5 px-2 rounded-xl font-black border flex flex-col items-center gap-1 transition-all ${
-                    selectedRole === roleCode
-                      ? "bg-emerald-600/10 border-[#067A46] text-[#067A46] dark:text-emerald-300 shadow-sm"
-                      : "bg-stone-50 dark:bg-zinc-900 border-stone-200 dark:border-zinc-800 text-stone-500"
+                  className={`relative z-10 py-2.5 rounded-xl text-xs font-black transition-colors ${
+                    active
+                      ? "text-white dark:text-slate-950"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <span className="text-base">{emoji}</span>
+                  {active ? (
+                    <motion.div
+                      layoutId="activeAuthModePill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                      className="absolute inset-0 rounded-xl bg-[#0D233B] dark:bg-[#14B8A6] shadow-md -z-10"
+                    />
+                  ) : null}
                   <span>{label}</span>
                 </button>
-              ))}
+              );
+            })}
+          </div>
+
+          {/* Animated Role Selector Cards: Client | Livreur | Gestionnaire */}
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {authMode === "LOGIN"
+                ? "Choisissez votre espace :"
+                : "Type de compte à créer :"}
+            </label>
+            <div className="grid grid-cols-3 gap-2.5">
+              {(
+                [
+                  {
+                    role: "CLIENT" as UserRole,
+                    title: "Client",
+                    sub: "Commander",
+                    icon: <ShoppingBag className="w-4 h-4" />,
+                  },
+                  {
+                    role: "DRIVER" as UserRole,
+                    title: "Livreur",
+                    sub: "Livrer",
+                    icon: <Truck className="w-4 h-4" />,
+                  },
+                  {
+                    role: "MANAGER" as UserRole,
+                    title: "Gestionnaire",
+                    sub: "Administration",
+                    icon: <Building2 className="w-4 h-4" />,
+                  },
+                ]
+              ).map((item) => {
+                const isSelected = selectedRole === item.role;
+                return (
+                  <motion.button
+                    key={item.role}
+                    type="button"
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => {
+                      setSelectedRole(item.role);
+                      setErrorMsg(null);
+                    }}
+                    className={`relative p-3 rounded-2xl border text-center flex flex-col items-center gap-1 transition-all ${
+                      isSelected
+                        ? "border-[#14B8A6] bg-[#14B8A6]/10 text-[#0D233B] dark:text-white shadow-sm"
+                        : "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0E1824] text-slate-500 dark:text-slate-400 hover:border-slate-300"
+                    }`}
+                  >
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
+                        isSelected
+                          ? "bg-[#0D233B] text-[#F5A522] dark:bg-[#14B8A6] dark:text-slate-950"
+                          : "bg-slate-200/70 dark:bg-slate-800 text-slate-500"
+                      }`}
+                    >
+                      {item.icon}
+                    </div>
+                    <span className="text-xs font-black leading-tight">
+                      {item.title}
+                    </span>
+                    <span className="text-[10px] font-medium opacity-75">
+                      {item.sub}
+                    </span>
+                  </motion.button>
+                );
+              })}
             </div>
           </div>
 
-          {errorMsg ? (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold">
-              {errorMsg}
-            </div>
-          ) : null}
-
-          {authMode === "LOGIN" ? (
-            <form onSubmit={handleLoginSubmit} className="space-y-3.5 text-xs">
-              <div className="space-y-1">
-                <label className="font-bold text-slate-700 dark:text-zinc-300">
-                  E-mail ou Téléphone (+228)
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="ex: maquis.palmier@client.tg ou +22891220001"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 focus:border-[#067A46] outline-none"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-bold text-slate-700 dark:text-zinc-300">
-                  Mot de passe
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 focus:border-[#067A46] outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white font-black text-sm shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2 transition-colors"
+          {/* Animated Error Alert */}
+          <AnimatePresence>
+            {errorMsg ? (
+              <motion.div
+                initial={{ opacity: 0, height: 0, y: -6 }}
+                animate={{ opacity: 1, height: "auto", y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -6 }}
+                className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold"
               >
-                <UserCheck className="w-4 h-4" />
-                <span>
-                  {submitting ? "Connexion en cours..." : "Se connecter"}
-                </span>
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleRegisterSubmit} className="space-y-3 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input
-                  type="text"
-                  required
-                  placeholder="Nom complet"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-                />
-                <input
-                  type="tel"
-                  required
-                  placeholder="Téléphone (+228...)"
-                  value={regPhone}
-                  onChange={(e) => setRegPhone(e.target.value)}
-                  className="px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-                />
-              </div>
+                {errorMsg}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
-              <input
-                type="email"
-                required
-                placeholder="Adresse e-mail"
-                value={regEmail}
-                onChange={(e) => setRegEmail(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-              />
-
-              <input
-                type="password"
-                required
-                minLength={8}
-                placeholder="Mot de passe (8+ caractères, lettres & chiffres)"
-                value={regPassword}
-                onChange={(e) => setRegPassword(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-              />
-
-              <div className="space-y-1">
-                <label className="font-bold text-slate-600 dark:text-zinc-300 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#067A46]" />
-                  Localité précise (Grand Lomé &amp; Environs) :
-                </label>
-                <select
-                  value={regLandmarkId}
-                  onChange={(e) => setRegLandmarkId(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-                >
-                  {GRAND_LOME_LANDMARKS.map((lm) => (
-                    <option key={lm.id} value={lm.id}>
-                      {lm.label} ({lm.commune})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {selectedRole === "CLIENT" ? (
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Établissement (optionnel)"
-                    value={businessName}
-                    onChange={(e) => setBusinessName(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-                  />
-                  <select
-                    value={clientType}
-                    onChange={(e) => setClientType(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-                  >
-                    <option value="MAQUIS">Maquis</option>
-                    <option value="BAR">Bar</option>
-                    <option value="RESTAURANT">Restaurant</option>
-                    <option value="BOUTIQUE">Boutique / Cave</option>
-                    <option value="PARTICULIER">Domicile / Particulier</option>
-                  </select>
-                </div>
-              ) : null}
-
-              {selectedRole === "DRIVER" ? (
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={vehicleType}
-                    onChange={(e) => setVehicleType(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-                  >
-                    <option value="TRICYCLE">Tricycle</option>
-                    <option value="VAN">Fourgonnette</option>
-                    <option value="MOTO">Moto Cargo</option>
-                  </select>
-                  <input
-                    type="text"
-                    placeholder="Immatriculation (TG-...)"
-                    value={vehiclePlate}
-                    onChange={(e) => setVehiclePlate(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-stone-50 dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700"
-                  />
-                </div>
-              ) : null}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm shadow-md transition-colors"
+          {/* Animated Form Body: LOGIN vs REGISTER */}
+          <AnimatePresence mode="wait">
+            {authMode === "LOGIN" ? (
+              <motion.form
+                key="login-form"
+                initial={{ opacity: 0, x: -16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 16 }}
+                transition={{ duration: 0.24, ease: "easeOut" }}
+                onSubmit={handleLoginSubmit}
+                className="space-y-4 text-xs"
               >
-                {submitting ? "Inscription..." : "Créer mon compte ESSIVIVI"}
-              </button>
-            </form>
-          )}
-
-          {/* Quick-access Lomé accounts */}
-          <div className="pt-3 border-t border-stone-200 dark:border-zinc-800 space-y-2">
-            <p className="text-[11px] font-bold text-stone-500 dark:text-zinc-400 flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#067A46]" />
-              Accès rapide — Comptes actifs à Lomé :
-            </p>
-            <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
-              {demoAccounts.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => void handleQuickAccountLogin(acc)}
-                  className="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-900 hover:border-[#067A46] border border-stone-200 dark:border-zinc-800 text-left flex items-center justify-between gap-2 transition-colors text-xs"
-                >
-                  <div>
-                    <p className="font-bold text-slate-900 dark:text-white">
-                      {acc.label}
-                    </p>
-                    <p className="text-[10px] text-stone-500 dark:text-zinc-400">
-                      {acc.neighborhood} • {acc.highlight}
-                    </p>
+                <div className="space-y-1.5">
+                  <label className="font-bold text-slate-700 dark:text-slate-200">
+                    Adresse e-mail ou Téléphone (+228)
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      type="text"
+                      required
+                      autoComplete="username"
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      placeholder={
+                        selectedRole === "MANAGER"
+                          ? "ex: admin@essivivi.tg ou +22890000100"
+                          : selectedRole === "DRIVER"
+                          ? "ex: koffi.mensah@essivivi.tg ou 90110001"
+                          : "ex: client@domaine.tg ou +22891220001"
+                      }
+                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 focus:border-[#14B8A6] focus:ring-2 focus:ring-[#14B8A6]/20 outline-none font-medium transition-all"
+                    />
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-600/10 text-[#067A46] dark:text-emerald-300 font-black text-[10px] shrink-0">
-                    Ouvrir →
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+                </div>
 
-      {/* Commercial Footer */}
-      <footer className="mt-auto border-t border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#171A1E] py-6 px-4 text-xs text-stone-500 dark:text-zinc-400">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="font-bold text-slate-800 dark:text-zinc-200">
-            ESSIVIVI SARL — La livraison de boissons à Lomé &amp; Grand Lomé
-            (Togo)
-          </p>
-          <p>
-            Service Client Lomé : +228 22 21 45 00 • Paiement T-Money, Flooz
-            &amp; Espèces
-          </p>
-        </div>
-      </footer>
+                <div className="space-y-1.5">
+                  <label className="font-bold text-slate-700 dark:text-slate-200">
+                    Mot de passe
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Votre mot de passe"
+                      className="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 focus:border-[#14B8A6] focus:ring-2 focus:ring-[#14B8A6]/20 outline-none font-medium transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      tabIndex={-1}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <motion.button
+                  type="submit"
+                  disabled={submitting}
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.99 }}
+                  className="w-full py-3.5 rounded-xl bg-[#0D233B] hover:bg-[#133152] dark:bg-[#14B8A6] dark:hover:bg-[#0D9488] text-white dark:text-slate-950 font-black text-sm shadow-lg shadow-[#0D233B]/20 flex items-center justify-center gap-2 transition-colors"
+                >
+                  <span>
+                    {submitting
+                      ? "Vérification en cours..."
+                      : selectedRole === "MANAGER"
+                      ? "Accéder à l'Administration"
+                      : `Accéder à l'espace ${activeShowcase.label}`}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </motion.button>
+
+                <div className="text-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("REGISTER");
+                      setErrorMsg(null);
+                    }}
+                    className="text-xs font-bold text-[#067A46] dark:text-[#14B8A6] hover:underline"
+                  >
+                    Pas encore enregistré ? Créer un compte{" "}
+                    {activeShowcase.label} →
+                  </button>
+                </div>
+              </motion.form>
+            ) : (
+              <motion.form
+                key={`register-form-${selectedRole}`}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -16 }}
+                transition={{ duration: 0.24, ease: "easeOut" }}
+                onSubmit={handleRegisterSubmit}
+                className="space-y-3 text-xs"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="relative">
+                    <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Nom & Prénom"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 focus:border-[#14B8A6] outline-none"
+                    />
+                  </div>
+                  <div className="relative">
+                    <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="Tél (+22890...)"
+                      value={regPhone}
+                      onChange={(e) => setRegPhone(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 focus:border-[#14B8A6] outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="Adresse e-mail professionnelle ou personnelle"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 focus:border-[#14B8A6] outline-none"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="relative">
+                    <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={8}
+                      placeholder="Mot de passe (8+ caractères, lettres & chiffres)"
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 focus:border-[#14B8A6] outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                      tabIndex={-1}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                  {regPassword.length > 0 ? (
+                    <div className="flex items-center gap-2 text-[10px] font-semibold px-1">
+                      <span
+                        className={
+                          passwordHasMinLen
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-amber-600"
+                        }
+                      >
+                        {passwordHasMinLen ? "✓ 8+ caractères" : "• 8+ caractères"}
+                      </span>
+                      <span
+                        className={
+                          passwordHasMix
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-amber-600"
+                        }
+                      >
+                        {passwordHasMix
+                          ? "✓ Lettres & chiffres"
+                          : "• Lettres & chiffres requis"}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* Role-specific registration fields */}
+                {selectedRole !== "MANAGER" ? (
+                  <div className="space-y-1">
+                    <label className="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#14B8A6]" />
+                      {selectedRole === "CLIENT"
+                        ? "Votre quartier de livraison (Grand Lomé & environs) :"
+                        : "Votre zone de départ dans le Grand Lomé :"}
+                    </label>
+                    <select
+                      value={regLandmarkId}
+                      onChange={(e) => setRegLandmarkId(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 focus:border-[#14B8A6] outline-none"
+                    >
+                      {GRAND_LOME_LANDMARKS.map((lm) => (
+                        <option key={lm.id} value={lm.id}>
+                          {lm.label} ({lm.commune})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
+
+                {selectedRole === "CLIENT" ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <select
+                      value={clientType}
+                      onChange={(e) => setClientType(e.target.value)}
+                      className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 outline-none"
+                    >
+                      <option value="PARTICULIER">Particulier / Domicile</option>
+                      <option value="MAQUIS">Maquis</option>
+                      <option value="BAR">Bar / Terrasse</option>
+                      <option value="RESTAURANT">Restaurant / Hôtel</option>
+                      <option value="BOUTIQUE">Boutique / Dépôt</option>
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Nom établissement (optionnel)"
+                      value={businessName}
+                      onChange={(e) => setBusinessName(e.target.value)}
+                      className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 outline-none"
+                    />
+                  </div>
+                ) : null}
+
+                {selectedRole === "DRIVER" ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <select
+                      value={vehicleType}
+                      onChange={(e) => setVehicleType(e.target.value)}
+                      className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 outline-none"
+                    >
+                      <option value="TRICYCLE">Tricycle Casiers</option>
+                      <option value="VAN">Fourgonnette</option>
+                      <option value="MOTO">Moto Cargo</option>
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Plaque (ex: TG-7042-EV)"
+                      value={vehiclePlate}
+                      onChange={(e) => setVehiclePlate(e.target.value)}
+                      className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] border border-slate-300 dark:border-slate-700 outline-none"
+                    />
+                  </div>
+                ) : null}
+
+                <motion.button
+                  type="submit"
+                  disabled={submitting}
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.99 }}
+                  className="w-full py-3.5 rounded-xl bg-[#F5A522] hover:bg-[#E09112] text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-colors"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>
+                    {submitting
+                      ? "Création & ouverture de votre espace..."
+                      : selectedRole === "MANAGER"
+                      ? "Créer le compte & ouvrir l'Administration"
+                      : `Créer mon compte & ouvrir l'espace ${activeShowcase.label}`}
+                  </span>
+                </motion.button>
+
+                <div className="text-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("LOGIN");
+                      setErrorMsg(null);
+                    }}
+                    className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:underline"
+                  >
+                    Déjà inscrit ? Se connecter
+                  </button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+
+          {/* Discreet Collapsible Quick-Test Accounts Drawer */}
+          <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setShowDemoDrawer((v) => !v)}
+              className="w-full flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+            >
+              <span>Comptes préconfigurés Grand Lomé (accès test rapide)</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform ${
+                  showDemoDrawer ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <AnimatePresence>
+              {showDemoDrawer ? (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="pt-2.5 space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                    {demoAccounts.map((acc) => (
+                      <button
+                        key={acc.email}
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => void handleQuickDemoAccess(acc)}
+                        className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1522] hover:border-[#14B8A6] border border-slate-200 dark:border-slate-800 text-left flex items-center justify-between gap-2 transition-colors text-xs"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-900 dark:text-white truncate">
+                            {acc.label}
+                          </p>
+                          <p className="text-[10px] text-slate-500 truncate">
+                            {acc.email} • {acc.neighborhood}
+                          </p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-lg bg-[#14B8A6]/15 text-[#0D233B] dark:text-[#14B8A6] font-black text-[10px] shrink-0">
+                          Entrer →
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </div>
+        </motion.div>
+      </div>
     </div>
   );
 }

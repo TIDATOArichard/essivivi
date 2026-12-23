@@ -4,17 +4,18 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { AuthProvider } from "@/hooks/useAuth";
 
 export const metadata: Metadata = {
-  title: "ESSIVIVI – La livraison de boissons à Lomé & Grand Lomé",
+  title: "ESSIVIVI – Connexion & Livraison de boissons à Lomé",
   description:
-    "Commandez vos boissons fraîches à Lomé et environs (Flag Spéciale, Beaufort, Pils, Djama, Youki, Voltic, Possotomé) : livraison express suivie sur carte en temps réel.",
+    "Portail officiel ESSIVIVI à Lomé et Grand Lomé (Togo) : connexion directe Espace Client, Espace Livreur et Administration Gestionnaire.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/icon.svg",
+    icon: "/images/logo-essivivi-icon.png",
+    apple: "/apple-touch-icon.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#067A46",
+  themeColor: "#0D233B",
   width: "device-width",
   initialScale: 1,
 };

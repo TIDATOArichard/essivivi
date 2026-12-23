@@ -25,23 +25,23 @@ Au premier lancement, le service `backend` exécute automatiquement (`entrypoint
 3. Le chargement automatique des **données réalistes du Grand Lomé & environs (Togo)** :
    - **12 zones couvrant les 13 communes du District Autonome du Grand Lomé (Golfe 1–7 & Agoè-Nyivé 1–6) et environs** avec polygones GPS vérifiés : *Tokoin, Bè & Akodésséwa, Centre-Ville & Assivito, Nyékonakpoè, Kodjoviakopé, Hedzranawoé & Kégué, Djidjolé & Agbalépédogan, Adidogomé & Sagbado, Agoè-Nyivé, Légbassito & Vakpossito, Zanguéra, Baguida / Avépozo / Kpogan* ;
    - **3 dépôts ESSIVIVI** (*Dépôt Central Tokoin & Zone Industrielle*, *Dépôt Nord Agoè-Assiyéyé RN1*, *Dépôt Littoral Est Port & Baguida RN2*) ;
-   - **14 boissons authentiques du Togo** (*Flag Spéciale 65cl, Beaufort Lager 50cl, Pils BB Lomé 65cl, Castel Beer 65cl, Awooyo Spéciale 65cl, Djama Pilsner 33cl, Youki Cocktail 50cl, Youki Pomelo 33cl, Coca-Cola Verre 50cl, Fanta Orange 33cl, Vitalo Grenadine 30cl, Eau Voltic 1,5L, Eau Minérale Possotomé 1,5L, XXL Energy 33cl*) accompagnées de leurs **photographies commerciales haute définition** (`/images/products/*.jpg`) et de **modèles 3D `.glb` texturés UV** ;
+   - **14 boissons authentiques du Togo** (*Flag Spéciale 65cl, Beaufort Lager 50cl, Pils BB Lomé 65cl, Castel Beer 65cl, Awooyo Spéciale 65cl, Djama Pilsner 33cl, Youki Cocktail 50cl, Youki Pomelo 33cl, Coca-Cola Verre 50cl, Fanta Orange 33cl, Vitalo Grenadine 30cl, Eau Voltic 1,5L, Eau Minérale Possotomé 1,5L, XXL Energy 33cl*) accompagnées de leurs **vraies photographies commerciales haute définition** (`/images/products/*.jpg`) et de **6 vidéos officielles `.mp4`** (`/videos/*.mp4`) ;
    - **Stocks dépôts & stocks embarqués** dans les véhicules des livreurs, comptes préconfigurés et historique de livraisons.
 
 ### Accès aux interfaces
 
 | Service | URL locale | Description |
 | :--- | :--- | :--- |
-| **Application Web & PWA** | `http://localhost:3000` | Vitrine vidéos & photos réelles BB Lomé / SNB + Connexion + 3 Espaces |
-| **Espace Gestionnaire** | `http://localhost:3000/manager` | Dashboard global, Stocks, Flotte Live, Commandes, Analyse Clients, Satellite Live |
+| **Portail de Connexion & Inscription** | `http://localhost:3000` | Portail animé avec logo officiel **ESSIVIVI**, création de compte par rôle et redirection directe vers l'espace concerné |
+| **Administration (Gestionnaire)** | `http://localhost:3000/manager` | Dashboard global, Stocks, Flotte Live, Commandes, Analyse Clients, Satellite Live |
 | **Espace Livreur (PWA)** | `http://localhost:3000/driver` | GPS continu, Missions, Stock embarqué, Preuve (code/signature), Hors-ligne, Gains |
-| **Espace Client (PWA)** | `http://localhost:3000/client` | Catalogue, Recommandations, Carte Lomé, T-Money/Flooz/Espèces, Suivi Live, Avis |
+| **Espace Client (PWA)** | `http://localhost:3000/client` | Catalogue photos & vidéos réelles, Carte Lomé, T-Money/Flooz/Espèces, Suivi Live, Avis |
 | **Documentation OpenAPI** | `http://localhost:8000/docs` | Swagger interactif de tous les endpoints `/api/v1` |
 | **Santé Backend** | `http://localhost:8000/health` | Vérification de disponibilité API & WebSocket |
 
 ---
 
-## 2. Comptes de démonstration pré-chargés (1-Clic disponible sur l'accueil)
+## 2. Comptes de démonstration pré-chargés (tiroir d'accès rapide sur le portail)
 
 | Espace / Rôle | E-mail | Téléphone | Mot de passe | Quartier & Profil |
 | :--- | :--- | :--- | :--- | :--- |
@@ -52,7 +52,7 @@ Au premier lancement, le service `backend` exécute automatiquement (`entrypoint
 | **Client Favori #1** | `maquis.palmier@client.tg` | `+22891220001` | `Essivivi2026!` | Tokoin Habitat — *Maquis Le Palmier d'Or* |
 | **Client Fréquent** | `bar.lagune@client.tg` | `+22891220002` | `Essivivi2026!` | Bè-Plage — *Bar Terrasse La Lagune* |
 
-*(Vous pouvez également créer un nouveau compte Client, Livreur ou Gestionnaire directement depuis l'onglet **Inscription** de la page d'accueil.)*
+*(Vous pouvez créer un compte **Client**, **Livreur** ou **Gestionnaire** directement depuis l'onglet **Créer un compte** du portail `http://localhost:3000` : dès validation, vous êtes immédiatement redirigé vers `/client`, `/driver` ou `/manager` sans passer par une page d'accueil intermédiaire.)*
 
 ---
 
@@ -127,12 +127,12 @@ essivivi/
 └── frontend/
     ├── Dockerfile                  # Build multi-stage Node 22 Alpine standalone non-root
     ├── public/
-    │   ├── manifest.json           # Manifest PWA mobile
-    │   ├── images/                 # Vraies photographies des 14 boissons togolaises & casiers BB Lomé
+    │   ├── manifest.json           # Manifest PWA mobile avec logo officiel ESSIVIVI
+    │   ├── images/                 # Logo officiel ESSIVIVI & vraies photographies des 14 boissons togolaises
     │   └── videos/                 # Vraies vidéos MP4 officielles BB Lomé & SNB Togo
     └── src/
-        ├── app/                    # Accueil 3D (/), Gestionnaire (/manager), Livreur (/driver), Client (/client)
-        ├── components/             # Scène 3D .glb, Ville 3D Lomé, Carte Live OSM, Signature tactile, UI
-        ├── hooks/                  # Auth, Thème clair/sombre, File hors-ligne Livreur
-        └── lib/                    # Client API avec refresh JWT auto, Socket.IO client, Types partagés
+        ├── app/                    # Portail Connexion/Inscription (/), Administration (/manager), Livreur (/driver), Client (/client)
+        ├── components/             # Carte Live OSM & Satellite Grand Lomé, Signature tactile, TopBar logo officiel
+        ├── hooks/                  # Auth RBAC & redirection directe, Thème clair/sombre, File hors-ligne Livreur
+        └── lib/                    # Client API avec refresh JWT auto, Géolocalisation Togo (DAGL/OSRM), Socket.IO
 ```

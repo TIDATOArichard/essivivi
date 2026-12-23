@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -9,8 +8,10 @@ import {
   CheckCircle2,
   Clock,
   Crosshair,
+  Film,
   MapPin,
   Moon,
+  Play,
   Search,
   ShieldCheck,
   ShoppingBag,
@@ -18,8 +19,9 @@ import {
   Sun,
   Truck,
   UserCheck,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
-import type { ActiveShowcaseModel } from "@/components/three/BeverageHero3DScene";
 import { routeForRole, useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { apiRequest, formatFcfa } from "@/lib/api";
@@ -31,19 +33,73 @@ import {
 } from "@/lib/togoGeo";
 import type { DemoAccount, Product, UserRole } from "@/lib/types";
 
-const BeverageHero3DScene = dynamic(
-  () => import("@/components/three/BeverageHero3DScene"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-[390px] sm:h-[440px] rounded-3xl bg-[#0e2219] border border-stone-200 dark:border-zinc-800 animate-pulse flex items-center justify-center text-xs font-bold text-amber-200">
-        Chargement de la vitrine 3D Flag Spéciale &amp; BB Lomé...
-      </div>
-    ),
-  }
-);
+interface RealBeverageVideo {
+  id: string;
+  title: string;
+  brand: string;
+  subtitle: string;
+  src: string;
+  poster: string;
+}
 
-// Authentic Togolese catalog fallback so real bottle photographs display immediately even while API warms up
+const REAL_BEVERAGE_VIDEOS: RealBeverageVideo[] = [
+  {
+    id: "casiers-bblome",
+    title: "Bouteilles & Casiers BB Lomé",
+    brand: "Brasserie BB Lomé",
+    subtitle:
+      "Embouteillage réel et mise en casiers des bouteilles en verre consignées à Lomé",
+    src: "/videos/casiers-usine-bblome.mp4",
+    poster: "/images/hero-lome-delivery.jpg",
+  },
+  {
+    id: "pils-bblome",
+    title: "PILS — La Bière Togolaise",
+    brand: "BB Lomé • Depuis 1964",
+    subtitle:
+      "Vraies bouteilles verre Pils BB Lomé plongées dans la glace et servies fraîches",
+    src: "/videos/pils-bblome.mp4",
+    poster: "/images/products/pils-togo.jpg",
+  },
+  {
+    id: "flag-togo",
+    title: "Flag Spéciale Glacée à 4°C",
+    brand: "BB Lomé • Togo",
+    subtitle:
+      "Bouteilles verre 65cl et canettes Flag Spéciale fraîchement sorties de la glace",
+    src: "/videos/flag-togo.mp4",
+    poster: "/images/products/flag-speciale.jpg",
+  },
+  {
+    id: "beaufort-lager",
+    title: "Beaufort Lager — Fraîcheur",
+    brand: "BB Lomé",
+    subtitle:
+      "Bouteilles émeraude Beaufort Lager givrées, livrées en casiers et packs à Lomé",
+    src: "/videos/beaufort-lager.mp4",
+    poster: "/images/products/beaufort-lager.jpg",
+  },
+  {
+    id: "youki-bblome",
+    title: "Gamme Youki — BB Lomé",
+    brand: "Youki • BB Lomé",
+    subtitle:
+      "Vraies bouteilles verre Youki Cocktail de Fruits, Agrumes et Orange au Togo",
+    src: "/videos/youki-bblome.mp4",
+    poster: "/images/products/youki-cocktail.jpg",
+  },
+  {
+    id: "djama-pilsner",
+    title: "Djama Pilsner — SNB Togo",
+    brand: "SNB Togo",
+    subtitle:
+      "La Pilsner togolaise pur malt brassée par la Société Nouvelle de Boissons",
+    src: "/videos/djama-pilsner.mp4",
+    poster: "/images/products/djama-pilsner.jpg",
+  },
+];
+
+// Authentic Togolese catalog with real web photographs
 const STATIC_TOGO_CATALOG: Array<{
   sku: string;
   name: string;
@@ -129,7 +185,7 @@ const STATIC_TOGO_CATALOG: Array<{
     name: "Youki Pomelo 33cl (Pack x12)",
     brand: "Youki • BB Lomé",
     category: "SODA",
-    packaging: "Pack de 12 canettes fraîcheur 33cl",
+    packaging: "Pack de 12 bouteilles fraîcheur",
     unit_price_fcfa: 4500,
     image_url: "/images/products/youki-pomelo.jpg",
     color_hex: "#F59E0B",
@@ -157,7 +213,7 @@ const STATIC_TOGO_CATALOG: Array<{
   {
     sku: "ESS-JUS-VITALO-C24",
     name: "Vitalo Grenadine 30cl (Casier x24)",
-    brand: "BB Lomé",
+    brand: "Vital'o",
     category: "JUICE",
     packaging: "Casier de 24 bouteilles verre 30cl",
     unit_price_fcfa: 6800,
@@ -185,12 +241,12 @@ const STATIC_TOGO_CATALOG: Array<{
     color_hex: "#0D9488",
   },
   {
-    sku: "ESS-ENERGY-XXL-CAN6",
-    name: "XXL Energy 33cl (Pack x6)",
+    sku: "ESS-ENERGY-XXL-CAN12",
+    name: "XXL Energy 33cl (Pack x12)",
     brand: "BB Lomé",
     category: "ENERGY",
-    packaging: "Pack de 6 canettes énergisantes 33cl",
-    unit_price_fcfa: 3600,
+    packaging: "Pack de 12 canettes énergisantes 33cl",
+    unit_price_fcfa: 6000,
     image_url: "/images/products/xxl-energy.jpg",
     color_hex: "#1D4ED8",
   },
@@ -202,7 +258,12 @@ export default function HomeCommercialLandingPage() {
   const router = useRouter();
   const authSectionRef = useRef<HTMLDivElement>(null);
 
-  const [focusModel, setFocusModel] = useState<ActiveShowcaseModel>("ALL");
+  // Real beverage video states (Hero video + Section 3 video gallery — zero 3D!)
+  const [heroVideoIdx, setHeroVideoIdx] = useState<number>(1);
+  const [heroMuted, setHeroMuted] = useState<boolean>(true);
+  const [galleryVideoIdx, setGalleryVideoIdx] = useState<number>(0);
+  const [galleryMuted, setGalleryMuted] = useState<boolean>(true);
+
   const [authMode, setAuthMode] = useState<"LOGIN" | "REGISTER">("LOGIN");
   const [selectedRole, setSelectedRole] = useState<UserRole>("CLIENT");
   const [storeCategory, setStoreCategory] = useState<string>("ALL");
@@ -210,7 +271,7 @@ export default function HomeCommercialLandingPage() {
 
   // Grand Lomé & Environs precise address search state
   const [selectedPlace, setSelectedPlace] = useState<TogoPlace>(
-    GRAND_LOME_LANDMARKS[5] // Tokoin-Séminaire & Tokoin-Habitat
+    GRAND_LOME_LANDMARKS[5]
   );
   const [addressQuery, setAddressQuery] = useState<string>(
     "Tokoin-Séminaire & Tokoin-Habitat, Lomé"
@@ -276,7 +337,7 @@ export default function HomeCommercialLandingPage() {
             phone: "+22890000100",
             password_hint: "Essivivi2026!",
             neighborhood: "Dépôt Central Tokoin",
-            highlight: "Supervision Grand Lomé, stocks dépôts & Ville 3D",
+            highlight: "Supervision Grand Lomé, stocks dépôts & carte live",
           },
         ]);
       });
@@ -433,6 +494,11 @@ export default function HomeCommercialLandingPage() {
     }
   };
 
+  const activeHeroVideo =
+    REAL_BEVERAGE_VIDEOS[heroVideoIdx] || REAL_BEVERAGE_VIDEOS[0];
+  const activeGalleryVideo =
+    REAL_BEVERAGE_VIDEOS[galleryVideoIdx] || REAL_BEVERAGE_VIDEOS[1];
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Announcement Strip */}
@@ -482,10 +548,10 @@ export default function HomeCommercialLandingPage() {
               Nos Boissons
             </a>
             <a
-              href="#vitrine-3d"
+              href="#videos-boissons"
               className="hover:text-[#067A46] dark:hover:text-emerald-400 transition-colors"
             >
-              Bouteilles &amp; Casiers 3D
+              Vidéos Officielles
             </a>
             <a
               href="#zones-lome"
@@ -538,14 +604,14 @@ export default function HomeCommercialLandingPage() {
         </div>
       </header>
 
-      {/* SECTION 1: COMMERCIAL HERO + PRECISE TOGO / GRAND LOME ADDRESS SEARCH */}
+      {/* SECTION 1: COMMERCIAL HERO + REAL BEVERAGE VIDEO + GRAND LOME ADDRESS SEARCH */}
       <section className="relative overflow-hidden border-b border-stone-200/80 dark:border-zinc-800/80 bg-gradient-to-br from-[#FFFDF7] via-[#F5FBF7] to-[#FEF7EC] dark:from-[#131716] dark:via-[#111513] dark:to-[#171511]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="lg:col-span-7 space-y-6"
+            className="lg:col-span-6 space-y-6"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold">
               <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
@@ -554,13 +620,16 @@ export default function HomeCommercialLandingPage() {
 
             <div className="space-y-3">
               <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.06]">
-                ESSI<span className="text-[#067A46] dark:text-emerald-400">VIVI</span>
+                ESSI
+                <span className="text-[#067A46] dark:text-emerald-400">
+                  VIVI
+                </span>
                 <span className="block text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-zinc-200 mt-2">
                   La livraison de boissons à Lomé
                 </span>
               </h1>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-                Vos casiers et packs authentiques —{" "}
+              <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 max-w-xl leading-relaxed">
+                Vos vrais casiers et packs authentiques —{" "}
                 <strong className="text-slate-900 dark:text-white">
                   Flag Spéciale, Beaufort Lager, Pils BB Lomé, Castel, Awooyo,
                   Djama, Youki, Vitalo, Voltic et Possotomé
@@ -570,8 +639,8 @@ export default function HomeCommercialLandingPage() {
               </p>
             </div>
 
-            {/* Real Togo / Grand Lomé Delivery Address Search Bar (Glovo / Uber Eats / Gozem style) */}
-            <div className="relative max-w-2xl">
+            {/* Real Togo / Grand Lomé Delivery Address Search Bar */}
+            <div className="relative max-w-xl">
               <div className="p-2 rounded-2xl bg-white dark:bg-[#1C2024] border-2 border-stone-200 dark:border-zinc-700 focus-within:border-[#067A46] shadow-commercial-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="flex items-center gap-2.5 flex-1 px-3 py-1.5">
                   <MapPin className="w-5 h-5 text-[#067A46] shrink-0" />
@@ -610,7 +679,7 @@ export default function HomeCommercialLandingPage() {
                     className="px-4 py-2.5 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white text-xs font-black flex items-center justify-center gap-1.5 shrink-0 shadow-sm transition-colors"
                   >
                     <Search className="w-3.5 h-3.5" />
-                    <span>Voir les boissons</span>
+                    <span>Commander</span>
                   </a>
                 </div>
               </div>
@@ -686,56 +755,88 @@ export default function HomeCommercialLandingPage() {
             </div>
           </motion.div>
 
-          {/* Right 5 cols: Real Commercial Photography Hero Card */}
+          {/* Right 6 cols: REAL AUTOPLAYING BEVERAGE VIDEO + REAL PHOTO THUMBNAILS (Zero 3D!) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.08 }}
-            className="lg:col-span-5"
+            className="lg:col-span-6"
           >
             <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial-lg">
-              <div className="relative h-72 sm:h-80 overflow-hidden bg-stone-100 dark:bg-zinc-900">
-                <img
-                  src="/images/hero-lome-delivery.jpg"
-                  alt="Brasserie BB Lomé S.A. et casiers de boissons Pils et Awooyo à Lomé"
+              <div className="relative aspect-video bg-black overflow-hidden">
+                <video
+                  key={activeHeroVideo.id}
+                  src={activeHeroVideo.src}
+                  poster={activeHeroVideo.poster}
+                  autoPlay
+                  muted={heroMuted}
+                  loop
+                  playsInline
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[11px]">
-                    Produits Authentiques BB Lomé, SNB &amp; Voltic Togo
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
+
+                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-black text-[11px] shadow">
+                    {activeHeroVideo.brand}
                   </span>
-                  <p className="text-base font-black leading-snug">
-                    Vos vrais casiers et packs livrés directement des dépôts de
-                    Tokoin, Agoè et Baguida à votre porte
+                  <button
+                    type="button"
+                    onClick={() => setHeroMuted((m) => !m)}
+                    className="px-3 py-1.5 rounded-full bg-black/65 hover:bg-black/85 text-white text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-md border border-white/20 transition-colors"
+                  >
+                    {heroMuted ? (
+                      <>
+                        <VolumeX className="w-3.5 h-3.5 text-amber-300" />
+                        <span>Activer le son</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Son actif</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="pointer-events-none absolute bottom-3.5 left-4 right-4 text-white">
+                  <p className="text-base sm:text-lg font-black leading-tight">
+                    {activeHeroVideo.title}
+                  </p>
+                  <p className="text-xs text-stone-200 line-clamp-1 mt-0.5">
+                    {activeHeroVideo.subtitle}
                   </p>
                 </div>
               </div>
-              <div className="p-4 grid grid-cols-3 gap-2 text-center divide-x divide-stone-200 dark:divide-zinc-800">
-                <div>
-                  <p className="text-base font-black text-[#067A46] dark:text-emerald-400">
-                    4°C
-                  </p>
-                  <p className="text-[11px] text-stone-500 dark:text-zinc-400 font-medium">
-                    Fraîcheur garantie
-                  </p>
-                </div>
-                <div>
-                  <p className="text-base font-black text-amber-600 dark:text-amber-400">
-                    13 Communes
-                  </p>
-                  <p className="text-[11px] text-stone-500 dark:text-zinc-400 font-medium">
-                    Grand Lomé &amp; environs
-                  </p>
-                </div>
-                <div>
-                  <p className="text-base font-black text-slate-900 dark:text-white">
-                    Suivi GPS
-                  </p>
-                  <p className="text-[11px] text-stone-500 dark:text-zinc-400 font-medium">
-                    En direct sur carte
-                  </p>
-                </div>
+
+              {/* Quick Real Video Selector Strip with Real Bottle/Crate Photos */}
+              <div className="p-3 bg-stone-50 dark:bg-zinc-900/90 border-t border-stone-200 dark:border-zinc-800 grid grid-cols-3 sm:grid-cols-6 gap-2">
+                {REAL_BEVERAGE_VIDEOS.map((vid, idx) => (
+                  <button
+                    key={vid.id}
+                    type="button"
+                    onClick={() => setHeroVideoIdx(idx)}
+                    className={`group rounded-xl overflow-hidden border text-left transition-all ${
+                      heroVideoIdx === idx
+                        ? "border-[#067A46] ring-2 ring-[#067A46]/30 bg-white dark:bg-zinc-800"
+                        : "border-stone-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900 hover:border-[#067A46]"
+                    }`}
+                  >
+                    <div className="relative h-12 bg-white dark:bg-zinc-950 overflow-hidden">
+                      <img
+                        src={vid.poster}
+                        alt={vid.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                      <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
+                        <Play className="w-3.5 h-3.5 text-white fill-white" />
+                      </div>
+                    </div>
+                    <p className="px-1.5 py-1 text-[10px] font-bold truncate text-slate-800 dark:text-zinc-200">
+                      {vid.title.split("—")[0].trim()}
+                    </p>
+                  </button>
+                ))}
               </div>
             </div>
           </motion.div>
@@ -753,7 +854,8 @@ export default function HomeCommercialLandingPage() {
               Catalogue Authentique Togo
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
-              Nos boissons fraîches livrées à {selectedPlace.label.split("—")[0].trim()}
+              Nos boissons fraîches livrées à{" "}
+              {selectedPlace.label.split("—")[0].trim()}
             </h2>
           </div>
 
@@ -837,52 +939,104 @@ export default function HomeCommercialLandingPage() {
         </div>
       </section>
 
-      {/* SECTION 3: INTERACTIVE 3D BOTTLE/CAN/CRATE SHOWCASE + MULTI-SPACE AUTH PORTAL */}
+      {/* SECTION 3: REAL TOGOLESE BEVERAGE VIDEOS SHOWCASE (ZERO 3D!) + MULTI-SPACE AUTH PORTAL */}
       <section
-        id="vitrine-3d"
+        id="videos-boissons"
         ref={authSectionRef}
         className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
       >
-        {/* Left 7 cols: Real UV-Textured 3D Showcase & Grand Lomé Coverage */}
+        {/* Left 7 cols: Real Official BB Lomé & SNB Togo Videos + Grand Lomé Coverage */}
         <div className="lg:col-span-7 space-y-5">
           <div className="space-y-1.5">
-            <span className="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              Inspection 3D Réelle à 360°
+            <span className="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+              <Film className="w-3.5 h-3.5" />
+              Vidéos Réelles — Brasserie BB Lomé &amp; SNB Togo
             </span>
             <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-              Vraies bouteilles consignées, canettes glacées &amp; casiers BB Lomé
+              Découvrez nos vraies boissons et casiers du Togo en vidéo
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
-              Faites pivoter nos conditionnements à la souris, au doigt ou au
-              défilement de la page avant de passer commande.
+              Pils BB Lomé, Flag Spéciale glacée à 4°C, Beaufort Lager, Youki,
+              Djama Pilsner et mise en casiers réelle à l&apos;usine de Lomé.
             </p>
           </div>
 
+          {/* Video Brand Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                ["ALL", "Vitrine Complète"],
-                ["BOTTLE", "Flag Spéciale 65cl"],
-                ["CAN", "Djama Pilsner 33cl"],
-                ["CRATE", "Casier 12 Bouteilles"],
-              ] as Array<[ActiveShowcaseModel, string]>
-            ).map(([key, label]) => (
+            {REAL_BEVERAGE_VIDEOS.map((vid, idx) => (
               <button
-                key={key}
+                key={vid.id}
                 type="button"
-                onClick={() => setFocusModel(key)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${
-                  focusModel === key
+                onClick={() => setGalleryVideoIdx(idx)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
+                  galleryVideoIdx === idx
                     ? "bg-[#067A46] text-white border-[#067A46] shadow-sm"
                     : "bg-white dark:bg-[#1A1D21] border-stone-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:border-[#067A46]"
                 }`}
               >
-                {label}
+                <Play className="w-3 h-3 fill-current" />
+                <span>{vid.title.split("—")[0].trim()}</span>
               </button>
             ))}
           </div>
 
-          <BeverageHero3DScene focusModel={focusModel} />
+          {/* Real HTML5 MP4 Video Showcase Card */}
+          <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1A1D21] border border-stone-200 dark:border-zinc-800 shadow-commercial-lg">
+            <div className="relative aspect-video bg-black">
+              <video
+                key={activeGalleryVideo.id}
+                src={activeGalleryVideo.src}
+                poster={activeGalleryVideo.poster}
+                autoPlay
+                muted={galleryMuted}
+                loop
+                playsInline
+                controls
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-black">
+                    {activeGalleryVideo.brand}
+                  </span>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                    {activeGalleryVideo.title}
+                  </h3>
+                </div>
+                <p className="text-xs text-stone-500 dark:text-zinc-400 mt-1">
+                  {activeGalleryVideo.subtitle}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setGalleryMuted((m) => !m)}
+                  className="px-3 py-2 rounded-xl bg-stone-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold flex items-center gap-1.5"
+                >
+                  {galleryMuted ? (
+                    <>
+                      <VolumeX className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Son</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5 text-[#067A46]" />
+                      <span>Son actif</span>
+                    </>
+                  )}
+                </button>
+                <a
+                  href="#catalogue"
+                  className="px-3.5 py-2 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white text-xs font-bold"
+                >
+                  Voir au catalogue
+                </a>
+              </div>
+            </div>
+          </div>
 
           {/* Grand Lomé & Environs Coverage Highlights */}
           <div
@@ -892,19 +1046,20 @@ export default function HomeCommercialLandingPage() {
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <Truck className="w-4 h-4 text-[#067A46]" />
-                Couverture complète : Lomé, Golfe 1–7, Agoè-Nyivé 1–6 &amp; Environs
+                Couverture complète : Lomé, Golfe 1–7, Agoè-Nyivé 1–6 &amp;
+                Environs
               </h3>
               <span className="text-[11px] font-bold text-[#067A46] dark:text-emerald-400">
                 Frais dès 500 FCFA
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-              Tokoin • Bè &amp; Akodésséwa • Centre-Ville Assivito &amp; Amoutivé •
-              Nyékonakpoè • Kodjoviakopé (Aflao) • Hedzranawoé, Aéroport &amp;
-              Kégué • Djidjolé, Totsi &amp; Agbalépédogan • Adidogomé, Sagbado
-              &amp; Ségbé • Agoè-Assiyéyé &amp; Cacavéli • Légbassito &amp;
-              Vakpossito • Zanguéra • Baguida, Avépozo &amp; Kpogan •
-              Togblékopé &amp; Adétikopé.
+              Tokoin • Bè &amp; Akodésséwa • Centre-Ville Assivito &amp;
+              Amoutivé • Nyékonakpoè • Kodjoviakopé (Aflao) • Hedzranawoé,
+              Aéroport &amp; Kégué • Djidjolé, Totsi &amp; Agbalépédogan •
+              Adidogomé, Sagbado &amp; Ségbé • Agoè-Assiyéyé &amp; Cacavéli •
+              Légbassito &amp; Vakpossito • Zanguéra • Baguida, Avépozo &amp;
+              Kpogan • Togblékopé &amp; Adétikopé.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               <div className="p-3 rounded-xl bg-stone-50 dark:bg-zinc-900/80 border border-stone-200/70 dark:border-zinc-800">
@@ -1217,11 +1372,12 @@ export default function HomeCommercialLandingPage() {
       <footer className="mt-auto border-t border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#171A1E] py-6 px-4 text-xs text-stone-500 dark:text-zinc-400">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="font-bold text-slate-800 dark:text-zinc-200">
-            ESSIVIVI SARL — La livraison de boissons à Lomé &amp; Grand Lomé (Togo)
+            ESSIVIVI SARL — La livraison de boissons à Lomé &amp; Grand Lomé
+            (Togo)
           </p>
           <p>
-            Service Client Lomé : +228 22 21 45 00 • Paiement T-Money, Flooz &amp;
-            Espèces
+            Service Client Lomé : +228 22 21 45 00 • Paiement T-Money, Flooz
+            &amp; Espèces
           </p>
         </div>
       </footer>

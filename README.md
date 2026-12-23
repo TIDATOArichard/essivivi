@@ -32,8 +32,8 @@ Au premier lancement, le service `backend` exécute automatiquement (`entrypoint
 
 | Service | URL locale | Description |
 | :--- | :--- | :--- |
-| **Application Web 3D & PWA** | `http://localhost:3000` | Page d'accueil 3D `.glb` + Connexion/Inscription + 3 Espaces |
-| **Espace Gestionnaire** | `http://localhost:3000/manager` | Dashboard global, Stocks, Flotte Live, Commandes, Analyse Clients, Ville 3D |
+| **Application Web & PWA** | `http://localhost:3000` | Vitrine vidéos & photos réelles BB Lomé / SNB + Connexion + 3 Espaces |
+| **Espace Gestionnaire** | `http://localhost:3000/manager` | Dashboard global, Stocks, Flotte Live, Commandes, Analyse Clients, Satellite Live |
 | **Espace Livreur (PWA)** | `http://localhost:3000/driver` | GPS continu, Missions, Stock embarqué, Preuve (code/signature), Hors-ligne, Gains |
 | **Espace Client (PWA)** | `http://localhost:3000/client` | Catalogue, Recommandations, Carte Lomé, T-Money/Flooz/Espèces, Suivi Live, Avis |
 | **Documentation OpenAPI** | `http://localhost:8000/docs` | Swagger interactif de tous les endpoints `/api/v1` |
@@ -60,8 +60,8 @@ Au premier lancement, le service `backend` exécute automatiquement (`entrypoint
 
 - **Frontend unifié (`frontend/`)** :
   - **Next.js 14 (App Router) + TypeScript + Tailwind CSS**, mode sombre/clair et manifest **PWA** installable sur mobile.
-  - **3D Réelle Texturée (React Three Fiber / Three.js / Drei)** : vrais fichiers binaires glTF 2.0 texturés UV (`essivivi_bottle.glb` Flag Spéciale 65cl, `essivivi_can.glb` Djama Pilsner 33cl, `essivivi_crate.glb` Casier Brasserie BB Lomé 12×65cl) réagissant au scroll et à la souris, plus une **Vue 3D temps réel du Grand Lomé** dans l'espace Gestionnaire.
-  - **Cartographie 2D & Géolocalisation Précise Togo** : **Leaflet + OpenStreetMap**, recherche d'adresses & géocodage inverse **Nominatim Togo (`countrycodes=tg`)** sur les 26 carrefours/communes du Grand Lomé, et calcul d'**itinéraires routiers réels OSRM** rue par rue.
+  - **Vidéos & Photographies Réelles du Togo** : 6 vraies vidéos officielles `.mp4` (`pils-bblome.mp4`, `flag-togo.mp4`, `beaufort-lager.mp4`, `youki-bblome.mp4`, `djama-pilsner.mp4`, `casiers-usine-bblome.mp4`) et 15 vraies photographies haute définition des bouteilles et casiers BB Lomé, SNB Togo et Voltic Togo.
+  - **Cartographie Routière, Vue Satellite Réelle & Géolocalisation Précise Togo** : **Leaflet + OpenStreetMap + Imagerie Satellite Esri**, recherche d'adresses & géocodage inverse **Nominatim Togo (`countrycodes=tg`)** sur les 26 carrefours/communes du Grand Lomé, et calcul d'**itinéraires routiers réels OSRM** rue par rue.
   - **Mode hors-ligne partiel Livreur** : mise en file locale (`localStorage`) des points GPS et passages d'étapes en cas de coupure réseau mobile, avec synchronisation automatique dès la reconnexion (`/api/v1/drivers/me/offline-sync`).
 - **Backend API & Temps Réel (`backend/`)** :
   - **FastAPI (Python 3.12) + Pydantic v2 + SQLAlchemy 2.0 Async (`psycopg` v3) + GeoAlchemy2 + Alembic**.
@@ -128,8 +128,8 @@ essivivi/
     ├── Dockerfile                  # Build multi-stage Node 22 Alpine standalone non-root
     ├── public/
     │   ├── manifest.json           # Manifest PWA mobile
-    │   ├── images/                 # Photographies réelles des 14 boissons togolaises & hero Lomé
-    │   └── models/                 # Modèles 3D glTF 2.0 (.glb) texturés UV : Flag Spéciale, Djama, Casier BB Lomé
+    │   ├── images/                 # Vraies photographies des 14 boissons togolaises & casiers BB Lomé
+    │   └── videos/                 # Vraies vidéos MP4 officielles BB Lomé & SNB Togo
     └── src/
         ├── app/                    # Accueil 3D (/), Gestionnaire (/manager), Livreur (/driver), Client (/client)
         ├── components/             # Scène 3D .glb, Ville 3D Lomé, Carte Live OSM, Signature tactile, UI

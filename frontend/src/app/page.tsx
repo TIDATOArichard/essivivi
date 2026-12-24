@@ -330,7 +330,7 @@ export default function FullscreenVideoAuthPortal() {
     }
   };
 
-  if (loading || user) {
+  if (user) {
     return (
       <div className="min-h-screen w-full bg-[#09192C] flex flex-col items-center justify-center gap-4 p-4">
         <motion.img

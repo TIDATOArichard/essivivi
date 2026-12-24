@@ -4,10 +4,8 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight,
   Building2,
   CheckCircle2,
-  ChevronDown,
   Eye,
   EyeOff,
   Lock,
@@ -570,19 +568,19 @@ export default function FullscreenVideoAuthPortal() {
                   {
                     role: "CLIENT" as UserRole,
                     title: "Client",
-                    dest: "→ Boutique",
+                    dest: "Commander",
                     icon: <ShoppingBag className="w-4 h-4" />,
                   },
                   {
                     role: "DRIVER" as UserRole,
                     title: "Livreur",
-                    dest: "→ Missions",
+                    dest: "Livrer",
                     icon: <Truck className="w-4 h-4" />,
                   },
                   {
                     role: "MANAGER" as UserRole,
                     title: "Gestionnaire",
-                    dest: "→ Admin",
+                    dest: "Administrer",
                     icon: <Building2 className="w-4 h-4" />,
                   },
                 ]
@@ -709,9 +707,8 @@ export default function FullscreenVideoAuthPortal() {
                 <motion.button
                   type="submit"
                   disabled={submitting}
-                  whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.985 }}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F5A522] via-[#F7B733] to-[#F5A522] hover:brightness-105 text-slate-950 font-black text-sm shadow-[0_12px_30px_rgba(245,165,34,0.35)] flex items-center justify-center gap-2 transition-all"
+                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F5A522] via-[#F7B733] to-[#F5A522] hover:brightness-105 text-slate-950 font-black text-sm shadow-[0_12px_30px_rgba(245,165,34,0.35)] flex items-center justify-center transition-all"
                 >
                   <span>
                     {submitting
@@ -720,7 +717,6 @@ export default function FullscreenVideoAuthPortal() {
                       ? "Ouvrir l'Administration"
                       : `Ouvrir l'espace ${activeRoleMeta.label}`}
                   </span>
-                  <ArrowRight className="w-4 h-4" />
                 </motion.button>
 
                 <div className="text-center pt-0.5">
@@ -733,7 +729,7 @@ export default function FullscreenVideoAuthPortal() {
                     className="text-xs font-extrabold text-[#2DD4BF] hover:text-amber-300 transition-colors hover:underline"
                   >
                     Pas encore enregistré ? Créer un compte{" "}
-                    {activeRoleMeta.label} →
+                    {activeRoleMeta.label}
                   </button>
                 </div>
               </motion.form>
@@ -977,11 +973,9 @@ export default function FullscreenVideoAuthPortal() {
               className="w-full flex items-center justify-between text-[11px] font-bold text-slate-300 hover:text-white transition-colors"
             >
               <span>Comptes démo préconfigurés (accès rapide 1-clic)</span>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform ${
-                  showDemoDrawer ? "rotate-180" : ""
-                }`}
-              />
+              <span className="text-[10px] font-extrabold text-[#2DD4BF]">
+                {showDemoDrawer ? "Masquer" : "Afficher"}
+              </span>
             </button>
 
             <AnimatePresence>
@@ -1010,7 +1004,7 @@ export default function FullscreenVideoAuthPortal() {
                           </p>
                         </div>
                         <span className="px-2.5 py-1 rounded-lg bg-[#F5A522] text-slate-950 font-black text-[10px] shrink-0">
-                          Ouvrir →
+                          Ouvrir
                         </span>
                       </button>
                     ))}

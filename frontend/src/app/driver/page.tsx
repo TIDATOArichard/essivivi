@@ -737,7 +737,7 @@ export default function DriverSpacePage() {
                       className="w-full py-3 rounded-xl bg-[#067A46] hover:bg-[#056339] text-white font-black text-sm shadow-sm"
                     >
                       {m.status === "RESTOCKING"
-                        ? "Stock chargé au dépôt → Démarrer vers le client"
+                        ? "Confirmer le chargement au dépôt et démarrer"
                         : "Démarrer l'itinéraire vers le client"}
                     </button>
                   ) : null}

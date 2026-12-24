@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,21 +10,16 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
-  Film,
   Lock,
   Mail,
   MapPin,
-  Pause,
   Phone,
-  Play,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Truck,
   User,
   UserPlus,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { routeForRole, useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/api";
@@ -156,13 +151,10 @@ const FLOATING_BUBBLES = [
 export default function FullscreenVideoAuthPortal() {
   const { user, loading, loginWithCredentials, registerAccount } = useAuth();
   const router = useRouter();
-  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const [authMode, setAuthMode] = useState<"LOGIN" | "REGISTER">("LOGIN");
   const [selectedRole, setSelectedRole] = useState<UserRole>("CLIENT");
   const [activeVideoIdx, setActiveVideoIdx] = useState<number>(0);
-  const [videoMuted, setVideoMuted] = useState<boolean>(true);
-  const [videoPaused, setVideoPaused] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showDemoDrawer, setShowDemoDrawer] = useState<boolean>(false);
 
@@ -231,28 +223,10 @@ export default function FullscreenVideoAuthPortal() {
       });
   }, []);
 
-  // Synchronize play/pause state with background HTML5 video
-  useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid) return;
-    if (videoPaused) {
-      vid.pause();
-    } else {
-      vid.play().catch(() => {
-        // Browser autoplay policy fallback (stays muted and plays)
-      });
-    }
-  }, [videoPaused, activeVideoIdx]);
-
   const handleSelectRole = (role: UserRole) => {
     setSelectedRole(role);
     setErrorMsg(null);
     setActiveVideoIdx(ROLE_PORTAL_CONFIG[role].defaultVideoIndex);
-    setVideoPaused(false);
-  };
-
-  const handleTogglePlayPause = () => {
-    setVideoPaused((prev) => !prev);
   };
 
   const handleVideoEnded = () => {
@@ -358,26 +332,26 @@ export default function FullscreenVideoAuthPortal() {
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#071322] text-white flex flex-col justify-between selection:bg-[#14B8A6] selection:text-slate-950">
       {/* ===================================================================== */}
-      {/* LAYER 1: FULL-SCREEN REAL TOGOLESE BEVERAGE VIDEO BACKGROUND          */}
+      {/* LAYER 1: FULL-SCREEN SILENT REAL VIDEO BACKGROUND (NO ZOOM, NO SOUND) */}
       {/* ===================================================================== */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
         <AnimatePresence mode="sync">
           <motion.video
             key={currentVideo.videoSrc}
-            ref={videoRef}
             src={currentVideo.videoSrc}
             poster={currentVideo.posterSrc}
             autoPlay
-            muted={videoMuted}
+            muted
             playsInline
+            disablePictureInPicture
+            disableRemotePlayback
+            tabIndex={-1}
+            aria-hidden="true"
             onEnded={handleVideoEnded}
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{
-              opacity: { duration: 0.85, ease: "easeInOut" },
-              scale: { duration: 9, ease: "easeOut" },
-            }}
+            transition={{ duration: 0.85, ease: "easeInOut" }}
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
         </AnimatePresence>
@@ -405,11 +379,11 @@ export default function FullscreenVideoAuthPortal() {
       </div>
 
       {/* ===================================================================== */}
-      {/* LAYER 2: FLOATING FULL-WIDTH TOP BAR OVER VIDEO                       */}
+      {/* LAYER 2: CLEAN FLOATING TOP STATUS PILL (NO SOUND OR MEDIA BUTTONS)   */}
       {/* ===================================================================== */}
-      <header className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 flex items-center justify-between gap-3">
+      <header className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 flex items-center justify-between">
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
           className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#091A2E]/60 backdrop-blur-xl border border-white/15 shadow-lg"
@@ -419,64 +393,11 @@ export default function FullscreenVideoAuthPortal() {
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#14B8A6]" />
           </span>
           <span className="text-[11px] sm:text-xs font-extrabold tracking-wide text-white">
-            ESSIVIVI LIVE • Grand Lomé &amp; Environs (Togo)
+            ESSIVIVI • Grand Lomé &amp; Environs (Togo)
           </span>
           <span className="hidden md:inline-block text-[11px] text-amber-300 font-bold pl-2 border-l border-white/15">
             13 Communes • 3 Dépôts
           </span>
-        </motion.div>
-
-        {/* Background Video Ambient Controls (Play/Pause & Sound Toggle) */}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
-          className="flex items-center gap-2"
-        >
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#091A2E]/60 backdrop-blur-xl border border-white/15 text-[11px] font-bold text-slate-200">
-            <Film className="w-3.5 h-3.5 text-[#F5A522]" />
-            <span>{currentVideo.label}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleTogglePlayPause}
-            title={
-              videoPaused
-                ? "Relancer la vidéo d'arrière-plan"
-                : "Mettre en pause la vidéo d'arrière-plan"
-            }
-            className="p-2.5 rounded-full bg-[#091A2E]/65 hover:bg-[#0D233B]/90 backdrop-blur-xl border border-white/20 hover:border-[#14B8A6] text-white transition-all shadow-lg"
-          >
-            {videoPaused ? (
-              <Play className="w-3.5 h-3.5 text-[#14B8A6] fill-current" />
-            ) : (
-              <Pause className="w-3.5 h-3.5 text-amber-300" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setVideoMuted((m) => !m)}
-            title={
-              videoMuted
-                ? "Activer le son de la vidéo"
-                : "Couper le son de la vidéo"
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#091A2E]/65 hover:bg-[#0D233B]/90 backdrop-blur-xl border border-white/20 hover:border-[#14B8A6] text-xs font-bold text-white transition-all shadow-lg"
-          >
-            {videoMuted ? (
-              <>
-                <VolumeX className="w-3.5 h-3.5 text-amber-300" />
-                <span className="hidden sm:inline">Son Off</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="w-3.5 h-3.5 text-[#14B8A6]" />
-                <span className="hidden sm:inline">Son Actif</span>
-              </>
-            )}
-          </button>
         </motion.div>
       </header>
 
@@ -488,17 +409,15 @@ export default function FullscreenVideoAuthPortal() {
         <div className="w-full lg:w-7/12 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5">
           {/* Official ESSIVIVI Transparent Logo Floating Directly Over the Video */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: "easeOut" }}
             className="relative"
           >
             <div className="pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-[#14B8A6]/25 via-transparent to-[#F5A522]/25 blur-2xl" />
-            <motion.img
+            <img
               src="/images/logo-essivivi.png"
               alt="Logo officiel ESSIVIVI — La livraison de boissons à Lomé"
-              whileHover={{ scale: 1.03 }}
-              transition={{ type: "spring", stiffness: 260, damping: 18 }}
               className="relative w-52 sm:w-64 lg:w-80 h-auto object-contain select-none drop-shadow-[0_16px_38px_rgba(4,12,24,0.95)]"
             />
           </motion.div>
@@ -1104,40 +1023,11 @@ export default function FullscreenVideoAuthPortal() {
       </main>
 
       {/* ===================================================================== */}
-      {/* LAYER 4: FULL-SCREEN BOTTOM REAL-VIDEO SCENE SELECTOR BAR             */}
+      {/* LAYER 4: DISCREET MINIMAL FOOTER (PURE VIEW, ZERO VIDEO BUTTONS)      */}
       {/* ===================================================================== */}
-      <footer className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-4 sm:pb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
-          {BACKGROUND_VIDEOS.map((clip, idx) => {
-            const isCurrent = activeVideoIdx === idx;
-            return (
-              <button
-                key={clip.id}
-                type="button"
-                onClick={() => {
-                  setActiveVideoIdx(idx);
-                  setVideoPaused(false);
-                }}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap backdrop-blur-xl border transition-all flex items-center gap-1.5 ${
-                  isCurrent
-                    ? "bg-[#F5A522] text-slate-950 border-[#F5A522] shadow-[0_4px_18px_rgba(245,165,34,0.4)]"
-                    : "bg-[#091A2E]/55 text-slate-200 border-white/15 hover:bg-[#091A2E]/80 hover:border-white/30"
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isCurrent ? "bg-slate-950 animate-pulse" : "bg-[#14B8A6]"
-                  }`}
-                />
-                <span>{clip.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="text-[11px] font-semibold text-slate-300/90 hidden xl:block drop-shadow">
-          T-Money • Flooz • Espèces • Livraison express Lomé &amp; environs
-        </div>
+      <footer className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-4 sm:pb-5 flex items-center justify-center lg:justify-between text-[11px] font-semibold text-slate-300/85 drop-shadow">
+        <span>ESSIVIVI • La livraison de boissons à Lomé &amp; environs (Togo)</span>
+        <span className="hidden sm:inline">T-Money • Flooz • Espèces</span>
       </footer>
     </div>
   );
